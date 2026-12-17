@@ -2372,12 +2372,281 @@
     "wand-sparkle",
     "square-wand-sparkle",
     "boost",
-    "hammer"
+    "hammer",
+    "more"
+  ],
+  "Tabs and windows": [
+    "browser-new-tab",
+    "browser-closed-tabs",
+    "browser-open-tabs",
+    "browser-tabs",
+    "browser-search-tabs",
+    "browser-synced-tabs",
+    "browser-taskbar-tabs-add-tab",
+    "browser-taskbar-tabs-move-tab",
+    "browser-tab-crashed",
+    "browser-split-view-left-16",
+    "browser-split-view-right-16",
+    "browser-sidebar-collapsed",
+    "browser-sidebar-expanded",
+    "browser-sidebar-collapsed-right",
+    "browser-sidebar-expanded-right",
+    "browser-bookmarks-toolbar",
+    "browser-topsites"
+  ],
+  "Browser tools": [
+    "browser-sync",
+    "browser-send-tab",
+    "browser-sort",
+    "browser-import",
+    "browser-reader-mode",
+    "browser-grid-sparkle",
+    "browser-history-20",
+    "browser-lightning-bolt",
+    "browser-contrast",
+    "browser-calendar-24",
+    "browser-payment-methods-16",
+    "browser-personal-info-16",
+    "browser-device-desktop",
+    "browser-device-phone",
+    "browser-device-tablet",
+    "browser-device-tv",
+    "browser-device-vr",
+    "browser-login",
+    "browser-fingerprint",
+    "browser-tracking-protection-active",
+    "browser-tracking-protection-disabled",
+    "browser-trust-icon-insecure",
+    "browser-trust-icon-warning"
+  ],
+  "Page and text tools": [
+    "global-find-in-page-24",
+    "global-clipboard",
+    "global-edit-outline",
+    "global-highlighter-24",
+    "global-comment-24",
+    "global-highlights",
+    "global-tab-notes",
+    "global-open-in-new",
+    "global-pdf",
+    "global-page-portrait",
+    "global-page-landscape",
+    "global-presentation-mode-24",
+    "global-color-picker-20",
+    "global-swap-horizontal-20",
+    "global-move-16",
+    "global-performance",
+    "global-local-host",
+    "global-newsfeed",
+    "global-users",
+    "global-experiments",
+    "global-plugin",
+    "global-cursor-arrow"
+  ],
+  "Icon variants": [
+    "global-eye",
+    "global-eye-slash",
+    "global-double-checkmark",
+    "global-check-filled",
+    "global-rating-star",
+    "global-thumbs-up-20",
+    "global-thumbs-down-20",
+    "global-close-fill",
+    "global-info-filled",
+    "global-warning-fill-12",
+    "global-security-warning",
+    "global-security-broken",
+    "global-undo",
+    "global-arrow-counterclockwise-16",
+    "global-plus-20",
+    "global-minus",
+    "global-sun",
+    "global-moon",
+    "global-link",
+    "global-folder",
+    "global-print",
+    "global-settings",
+    "global-heart",
+    "global-reload"
   ]
 };
-  iconSets.Symbols.push('more');
-  // Zen ships a horizontal ellipsis. Rotate it for the vertical More icon.
-  const iconFile=name=>name==='more'?'menu':name;
+  const extraIcons=new Map(Object.entries({
+  "browser-new-tab": "chrome://browser/skin/new-tab.svg",
+  "browser-closed-tabs": "chrome://browser/skin/closed-tabs.svg",
+  "browser-open-tabs": "chrome://browser/skin/open-tabs.svg",
+  "browser-tabs": "chrome://browser/skin/tabs.svg",
+  "browser-search-tabs": "chrome://browser/skin/search-tabs.svg",
+  "browser-synced-tabs": "chrome://browser/skin/synced-tabs.svg",
+  "browser-taskbar-tabs-add-tab": "chrome://browser/skin/taskbar-tabs-add-tab.svg",
+  "browser-taskbar-tabs-move-tab": "chrome://browser/skin/taskbar-tabs-move-tab.svg",
+  "browser-tab-crashed": "chrome://browser/skin/tab-crashed.svg",
+  "browser-split-view-left-16": "chrome://browser/skin/split-view-left-16.svg",
+  "browser-split-view-right-16": "chrome://browser/skin/split-view-right-16.svg",
+  "browser-sidebar-collapsed": "chrome://browser/skin/sidebar-collapsed.svg",
+  "browser-sidebar-expanded": "chrome://browser/skin/sidebar-expanded.svg",
+  "browser-sidebar-collapsed-right": "chrome://browser/skin/sidebar-collapsed-right.svg",
+  "browser-sidebar-expanded-right": "chrome://browser/skin/sidebar-expanded-right.svg",
+  "browser-bookmarks-toolbar": "chrome://browser/skin/bookmarks-toolbar.svg",
+  "browser-topsites": "chrome://browser/skin/topsites.svg",
+  "browser-sync": "chrome://browser/skin/sync.svg",
+  "browser-send-tab": "chrome://browser/skin/send-tab.svg",
+  "browser-sort": "chrome://browser/skin/sort.svg",
+  "browser-import": "chrome://browser/skin/import.svg",
+  "browser-reader-mode": "chrome://browser/skin/reader-mode.svg",
+  "browser-grid-sparkle": "chrome://browser/skin/grid-sparkle.svg",
+  "browser-history-20": "chrome://browser/skin/history-20.svg",
+  "browser-lightning-bolt": "chrome://browser/skin/lightning-bolt.svg",
+  "browser-contrast": "chrome://browser/skin/contrast.svg",
+  "browser-calendar-24": "chrome://browser/skin/calendar-24.svg",
+  "browser-payment-methods-16": "chrome://browser/skin/payment-methods-16.svg",
+  "browser-personal-info-16": "chrome://browser/skin/personal-info-16.svg",
+  "browser-device-desktop": "chrome://browser/skin/device-desktop.svg",
+  "browser-device-phone": "chrome://browser/skin/device-phone.svg",
+  "browser-device-tablet": "chrome://browser/skin/device-tablet.svg",
+  "browser-device-tv": "chrome://browser/skin/device-tv.svg",
+  "browser-device-vr": "chrome://browser/skin/device-vr.svg",
+  "browser-login": "chrome://browser/skin/login.svg",
+  "browser-fingerprint": "chrome://browser/skin/fingerprint.svg",
+  "browser-tracking-protection-active": "chrome://browser/skin/tracking-protection-active.svg",
+  "browser-tracking-protection-disabled": "chrome://browser/skin/tracking-protection-disabled.svg",
+  "browser-trust-icon-insecure": "chrome://browser/skin/trust-icon-insecure.svg",
+  "browser-trust-icon-warning": "chrome://browser/skin/trust-icon-warning.svg",
+  "global-find-in-page-24": "chrome://global/skin/icons/find-in-page-24.svg",
+  "global-clipboard": "chrome://global/skin/icons/clipboard.svg",
+  "global-edit-outline": "chrome://global/skin/icons/edit-outline.svg",
+  "global-highlighter-24": "chrome://global/skin/icons/highlighter-24.svg",
+  "global-comment-24": "chrome://global/skin/icons/comment-24.svg",
+  "global-highlights": "chrome://global/skin/icons/highlights.svg",
+  "global-tab-notes": "chrome://global/skin/icons/tab-notes.svg",
+  "global-open-in-new": "chrome://global/skin/icons/open-in-new.svg",
+  "global-pdf": "chrome://global/skin/icons/pdf.svg",
+  "global-page-portrait": "chrome://global/skin/icons/page-portrait.svg",
+  "global-page-landscape": "chrome://global/skin/icons/page-landscape.svg",
+  "global-presentation-mode-24": "chrome://global/skin/icons/presentation-mode-24.svg",
+  "global-color-picker-20": "chrome://global/skin/icons/color-picker-20.svg",
+  "global-swap-horizontal-20": "chrome://global/skin/icons/swap-horizontal-20.svg",
+  "global-move-16": "chrome://global/skin/icons/move-16.svg",
+  "global-performance": "chrome://global/skin/icons/performance.svg",
+  "global-local-host": "chrome://global/skin/icons/local-host.svg",
+  "global-newsfeed": "chrome://global/skin/icons/newsfeed.svg",
+  "global-users": "chrome://global/skin/icons/users.svg",
+  "global-experiments": "chrome://global/skin/icons/experiments.svg",
+  "global-plugin": "chrome://global/skin/icons/plugin.svg",
+  "global-cursor-arrow": "chrome://global/skin/icons/cursor-arrow.svg",
+  "global-eye": "chrome://global/skin/icons/eye.svg",
+  "global-eye-slash": "chrome://global/skin/icons/eye-slash.svg",
+  "global-double-checkmark": "chrome://global/skin/icons/double-checkmark.svg",
+  "global-check-filled": "chrome://global/skin/icons/check-filled.svg",
+  "global-rating-star": "chrome://global/skin/icons/rating-star.svg",
+  "global-thumbs-up-20": "chrome://global/skin/icons/thumbs-up-20.svg",
+  "global-thumbs-down-20": "chrome://global/skin/icons/thumbs-down-20.svg",
+  "global-close-fill": "chrome://global/skin/icons/close-fill.svg",
+  "global-info-filled": "chrome://global/skin/icons/info-filled.svg",
+  "global-warning-fill-12": "chrome://global/skin/icons/warning-fill-12.svg",
+  "global-security-warning": "chrome://global/skin/icons/security-warning.svg",
+  "global-security-broken": "chrome://global/skin/icons/security-broken.svg",
+  "global-undo": "chrome://global/skin/icons/undo.svg",
+  "global-arrow-counterclockwise-16": "chrome://global/skin/icons/arrow-counterclockwise-16.svg",
+  "global-plus-20": "chrome://global/skin/icons/plus-20.svg",
+  "global-minus": "chrome://global/skin/icons/minus.svg",
+  "global-sun": "chrome://global/skin/icons/sun.svg",
+  "global-moon": "chrome://global/skin/icons/moon.svg",
+  "global-link": "chrome://global/skin/icons/link.svg",
+  "global-folder": "chrome://global/skin/icons/folder.svg",
+  "global-print": "chrome://global/skin/icons/print.svg",
+  "global-settings": "chrome://global/skin/icons/settings.svg",
+  "global-heart": "chrome://global/skin/icons/heart.svg",
+  "global-reload": "chrome://global/skin/icons/reload.svg"
+}));
+  const iconLabels={
+  "browser-new-tab": "new tab",
+  "browser-closed-tabs": "closed tabs",
+  "browser-open-tabs": "open tabs",
+  "browser-tabs": "tabs",
+  "browser-search-tabs": "search tabs",
+  "browser-synced-tabs": "synced tabs",
+  "browser-taskbar-tabs-add-tab": "Add tab",
+  "browser-taskbar-tabs-move-tab": "Move tab",
+  "browser-tab-crashed": "tab crashed",
+  "browser-split-view-left-16": "split view left",
+  "browser-split-view-right-16": "split view right",
+  "browser-sidebar-collapsed": "sidebar collapsed",
+  "browser-sidebar-expanded": "sidebar expanded",
+  "browser-sidebar-collapsed-right": "sidebar collapsed right",
+  "browser-sidebar-expanded-right": "sidebar expanded right",
+  "browser-bookmarks-toolbar": "Bookmarks toolbar",
+  "browser-topsites": "topsites",
+  "browser-sync": "sync",
+  "browser-send-tab": "send tab",
+  "browser-sort": "sort",
+  "browser-import": "import",
+  "browser-reader-mode": "reader mode",
+  "browser-grid-sparkle": "grid sparkle",
+  "browser-history-20": "history",
+  "browser-lightning-bolt": "lightning bolt",
+  "browser-contrast": "contrast",
+  "browser-calendar-24": "calendar",
+  "browser-payment-methods-16": "Payment methods",
+  "browser-personal-info-16": "personal info",
+  "browser-device-desktop": "device desktop",
+  "browser-device-phone": "device phone",
+  "browser-device-tablet": "device tablet",
+  "browser-device-tv": "device tv",
+  "browser-device-vr": "device vr",
+  "browser-login": "login",
+  "browser-fingerprint": "fingerprint",
+  "browser-tracking-protection-active": "tracking protection active",
+  "browser-tracking-protection-disabled": "tracking protection disabled",
+  "browser-trust-icon-insecure": "Insecure connection",
+  "browser-trust-icon-warning": "Connection warning",
+  "global-find-in-page-24": "find in page (alt)",
+  "global-clipboard": "clipboard (alt)",
+  "global-edit-outline": "edit outline (alt)",
+  "global-highlighter-24": "highlighter (alt)",
+  "global-comment-24": "comment (alt)",
+  "global-highlights": "highlights (alt)",
+  "global-tab-notes": "tab notes (alt)",
+  "global-open-in-new": "Open in new window",
+  "global-pdf": "pdf (alt)",
+  "global-page-portrait": "page portrait (alt)",
+  "global-page-landscape": "page landscape (alt)",
+  "global-presentation-mode-24": "presentation mode (alt)",
+  "global-color-picker-20": "color picker (alt)",
+  "global-swap-horizontal-20": "swap horizontal (alt)",
+  "global-move-16": "move (alt)",
+  "global-performance": "performance (alt)",
+  "global-local-host": "local host (alt)",
+  "global-newsfeed": "newsfeed (alt)",
+  "global-users": "users (alt)",
+  "global-experiments": "experiments (alt)",
+  "global-plugin": "plugin (alt)",
+  "global-cursor-arrow": "cursor arrow (alt)",
+  "global-eye": "Show",
+  "global-eye-slash": "Hide",
+  "global-double-checkmark": "double checkmark (alt)",
+  "global-check-filled": "check filled (alt)",
+  "global-rating-star": "rating star (alt)",
+  "global-thumbs-up-20": "thumbs up (alt)",
+  "global-thumbs-down-20": "thumbs down (alt)",
+  "global-close-fill": "close fill (alt)",
+  "global-info-filled": "info filled (alt)",
+  "global-warning-fill-12": "warning fill 12 (alt)",
+  "global-security-warning": "security warning (alt)",
+  "global-security-broken": "security broken (alt)",
+  "global-undo": "undo (alt)",
+  "global-arrow-counterclockwise-16": "arrow counterclockwise (alt)",
+  "global-plus-20": "plus (alt)",
+  "global-minus": "minus (alt)",
+  "global-sun": "sun (alt)",
+  "global-moon": "moon (alt)",
+  "global-link": "link (alt)",
+  "global-folder": "folder (alt)",
+  "global-print": "print (alt)",
+  "global-settings": "settings (alt)",
+  "global-heart": "heart (alt)",
+  "global-reload": "reload (alt)"
+};
+  const iconUrl=name=>extraIcons.get(name)||'chrome://browser/skin/zen-icons/'+(name==='more'?'menu':name)+'.svg';
   const availableIcons=new Set(Object.values(iconSets).flat());
   function parentsFor(id){
     try{
@@ -2410,7 +2679,7 @@
       menu.setAttribute('label',p.label);
       menu.setAttribute('data-studio-parent',p.key);
       menu.classList.add('menu-iconic');
-      menu.style.setProperty('--menuitem-icon','url("chrome://browser/skin/zen-icons/'+iconFile(glyph(parentItem(p)))+'.svg")');
+      menu.style.setProperty('--menuitem-icon','url("'+iconUrl(glyph(parentItem(p)))+'")');
       menu.append(popup);
       root.insertBefore(menu,members[0][0]);
       const record={menu,popup,anchors:[],trimmed:[]};
@@ -2535,7 +2804,7 @@
         > .menu-icon {
           display:block !important;
           visibility:inherit !important;
-          content:url("chrome://browser/skin/zen-icons/${iconFile(name)}.svg") !important;
+          content:url("${iconUrl(name)}") !important;
           ${name==='more'?'rotate:90deg !important;':''}
           -moz-context-properties:fill,fill-opacity,stroke,stroke-opacity;
           fill:currentColor !important;
@@ -2807,7 +3076,7 @@ footer{gap:12px}
     `);
     const icon=(p,name)=>{
       const i=el(p,'i');
-      i.style.backgroundImage='url("chrome://browser/skin/zen-icons/'+iconFile(name)+'.svg")';
+      i.style.backgroundImage='url("'+iconUrl(name)+'")';
       if(name==='more')i.style.rotate='90deg';
       i.setAttribute('aria-hidden','true');
       p.prepend(i);
@@ -2845,11 +3114,12 @@ footer{gap:12px}
     el(header,'div','space');
     const search=el(header,'label','search');icon(search,'search-glass');
     const find=el(search,'input');find.type='search';find.setAttribute('aria-label','Find an action');
+    button(header,'Backups',showBackups,'save','backupOpen');
     button(header,'Preview menu',preview,null,'primary');
     const exit=button(header,'',close,'close');exit.setAttribute('aria-label','Close Menu Studio');exit.title='Close (Esc)';
     const rail=el(main,'nav','rail'),section=el(main,'section'),title=el(section,'div','title');
     const heading=el(title,'h1'),count=el(title,'span'),actions=el(title,'div','actions');
-    button(actions,'Reset order',()=>{edit({['order.'+id]:null});load()},'history');
+    button(actions,'Reset order',askReset,'history');
     button(actions,'Show all',()=>{
       const resets={};
       for(const a of [...data,...ungrouped]){
@@ -2983,20 +3253,31 @@ footer{gap:12px}
     button(pickerHeader,'Close',closePicker);
     const iconFind=el(tray,'input');
     iconFind.placeholder='Search '+availableIcons.size+' icons';iconFind.type='search';iconFind.setAttribute('aria-label','Search icons');
+    const category=el(tray,'select','iconCategory');category.setAttribute('aria-label','Icon category');
+    el(category,'option','','All icons ('+availableIcons.size+')').value='';
+    for(const [group,icons] of Object.entries(iconSets))el(category,'option','',group+' ('+icons.length+')').value=group;
     const palette=el(tray,'div','palette');
-    for(const name of [...availableIcons].sort()){
-      const b=button(palette,name.replaceAll('-',' '),()=>choose(name),name);
+    const noResults=el(tray,'p','empty','No icons match. Try another category or search.');noResults.hidden=true;
+    const iconLabel=name=>iconLabels[name]||name.replaceAll('-',' ');
+    for(const name of [...availableIcons].sort((a,b)=>iconLabel(a).localeCompare(iconLabel(b)))){
+      const b=button(palette,iconLabel(name),()=>choose(name),name);
       b.title=name==='more'?'More / Others':name;b.dataset.name=name;
       b.dataset.search=name==='more'?'more others other vertical ellipsis three dots':name==='menu'?'menu horizontal ellipsis three dots':b.textContent;
     }
-    iconFind.oninput=()=>{
+    category.onchange=iconFind.oninput=()=>{
       const q=iconFind.value.trim().toLowerCase().replaceAll('-',' ');
-      for(const b of palette.children)b.hidden=!b.dataset.search.includes(q);
+      const allowed=category.value?iconSets[category.value]:null;
+      let matches=0;
+      for(const b of palette.children){
+        b.hidden=!!(allowed&&!allowed.includes(b.dataset.name))||!(b.dataset.search+' '+b.dataset.name.replaceAll('-',' ')).toLowerCase().includes(q);
+        if(!b.hidden)matches++;
+      }
+      noResults.hidden=matches>0;tray.scrollTop=0;
     };
     function openPicker(a){
       pickerFocus=shadow.activeElement;picking=a;pickerTitle.textContent=a===draft?'Parent icon':a.label;
       if(a===draft)manager.inert=true;
-      shadow.append(picker);iconFind.value='';iconFind.oninput();
+      shadow.append(picker);category.value='';iconFind.value='';iconFind.oninput();
       for(const b of palette.children)b.classList.toggle('chosen',b.dataset.name===(a===draft?draft.symbol:glyph(a)));
       picker.hidden=false;main.inert=true;
       tray.scrollTop=0;iconFind.focus();
@@ -3104,7 +3385,7 @@ footer{gap:12px}
           if(hidden)el(line,'small','hiddenTag','Hidden');
           continue;
         }
-        const vis=button(line,hidden?'Hidden':'Shown',()=>{draft.hidden.set(a.key,!hidden);drawMembers()});
+        const vis=button(line,hidden?'Show':'Hide',()=>{draft.hidden.set(a.key,!hidden);drawMembers()});
         vis.title='Toggle visibility in the actual menu';
         for(const step of [-1,1]){
           const neighbor=visibleMembers[visibleMembers.indexOf(a)+step];
@@ -3160,6 +3441,143 @@ footer{gap:12px}
     `);
 
 
+    // Separate profile files survive preference resets. The name is metadata,
+    // never part of a filesystem path.
+    const modal=el(shadow,'div','overlay');modal.hidden=true;
+    const card=el(modal,'div','preview backupCard');
+    card.setAttribute('role','dialog');card.setAttribute('aria-modal','true');
+    let generation=0,returnFocus=null;
+    const priorDismiss=panel.dismiss;
+    function hideCard(){
+      generation++;modal.hidden=true;main.inert=false;
+      if(returnFocus?.isConnected)returnFocus.focus({preventScroll:true});
+    }
+    panel.dismiss=()=>{if(modal.hidden)return priorDismiss();hideCard();return true};
+    modal.onclick=e=>{if(e.target===modal)hideCard()};
+    function cardStart(title){
+      if(modal.hidden)returnFocus=shadow.activeElement;
+      generation++;card.replaceChildren();card.setAttribute('aria-label',title);
+      shadow.append(modal);main.inert=true;modal.hidden=false;
+      const top=el(card,'header');el(top,'strong','',title);el(top,'span','space');
+      return top;
+    }
+    function confirmAction(title,message,caption,accept,cancel=hideCard){
+      cardStart(title);el(card,'p','',message);
+      const bar=el(card,'footer');el(bar,'span','space');
+      const no=button(bar,'Cancel',cancel,null,'cancel');
+      button(bar,caption,()=>{hideCard();accept()},null,'primary confirm');
+      no.focus();
+    }
+    function askReset(){
+      confirmAction('Reset order?','Reset the order of commands and separators in '+menus[id]+' to Zen’s default? Hidden items, icons and custom parents will be kept.','Reset order',()=>{
+        edit({['order.'+id]:null});load();
+      });
+    }
+    const localDate=date=>date.toLocaleString(undefined,{year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'});
+    const allowedSetting=k=>/^(?:enabled|clean|sort|icons|shortcut|lines|iconSize|iconWeight|(?:lines|hide|divider|order|parents|glyph|parent)\.[\w.:-]+)$/.test(k);
+    function snapshot(){
+      const out=Object.create(null);
+      for(const k of prefs.getChildList(''))if(allowedSetting(k)&&prefs.prefHasUserValue(k))out[k]=current(k);
+      return out;
+    }
+    function validateBackup(v){
+      if(!v||v.format!=='zen-menu-studio/1'||typeof v.name!=='string'||!v.name.trim()||!Number.isFinite(v.time)||
+         !v.settings||Array.isArray(v.settings)||typeof v.settings!=='object')throw Error('Invalid backup');
+      for(const [k,val] of Object.entries(v.settings)){
+        if(!allowedSetting(k))throw Error('Unknown preference');
+        if(k.startsWith('glyph.')){
+          if(!availableIcons.has(val))throw Error('Unsupported icon');
+        }else if(k.startsWith('order.')||k.startsWith('parents.')){
+          if(typeof val!=='string'||!Array.isArray(JSON.parse(val)))throw Error('Invalid layout');
+        }else if(k==='iconSize'||k==='iconWeight'){
+          if(!Number.isInteger(val)||val<0||val>100)throw Error('Invalid size');
+        }else if(typeof val!=='boolean')throw Error('Invalid toggle');
+      }
+      return v;
+    }
+    async function showBackups(){
+      const head=cardStart('Settings backups'),token=generation;
+      button(head,'Close',hideCard);
+      el(card,'p','','Saved in this Zen profile. Each backup includes all menus, icons, visibility, order and custom parents.');
+      const form=el(card,'div','saveLine'),field=el(form,'input');
+      field.value=localDate(new Date());field.maxLength=100;field.setAttribute('aria-label','Backup name');
+      const status=el(card,'p','backupStatus','Loading backups…');status.setAttribute('role','status');
+      const list=el(card,'section','savedBackups');
+      const folder=PathUtils.join(PathUtils.profileDir,'menu-studio-backups');
+      const create=button(form,'Save backup',save,null,'primary');
+      create.disabled=true;
+      field.onkeydown=e=>{if(e.key==='Enter'&&!create.disabled)save()};
+      field.focus();field.select();
+      function addBackup(v,first=false){
+        const line=el(list,'div','savedLine'),desc=el(line,'section');
+        el(desc,'strong','',v.name);el(desc,'small','',localDate(new Date(v.time)));
+        button(line,'Restore',()=>confirmAction('Restore settings?','Apply “'+v.name+'” to every menu? You can undo the restore in this window.','Restore',()=>{
+          const changes=Object.fromEntries(Object.keys(snapshot()).map(k=>[k,null]));
+          Object.assign(changes,v.settings);
+          edit(changes);load();
+        },showBackups),null,'restore');
+        if(first)list.prepend(line);
+      }
+      async function save(){
+        if(create.disabled)return;
+        const now=new Date(),entry={format:'zen-menu-studio/1',name:field.value.trim()||localDate(now),time:now.getTime(),settings:snapshot()};
+        create.disabled=true;
+        try{
+          validateBackup(entry);
+          const file=PathUtils.join(folder,'studio-'+window.crypto.randomUUID()+'.json');
+          await IOUtils.writeJSON(file,entry,{tmpPath:file+'.tmp'});
+          if(token!==generation)return;
+          addBackup(entry,true);list.scrollTop=0;
+          field.value=localDate(new Date());status.textContent='Saved “'+entry.name+'”.';
+        }catch(err){if(token===generation)status.textContent='Could not save this backup. '+err.message}
+        finally{create.disabled=false}
+      }
+      try{
+        await IOUtils.makeDirectory(folder,{ignoreExisting:true});
+        const entries=[];let skipped=0;
+        for(const path of await IOUtils.getChildren(folder)){
+          if(token!==generation)return;
+          if(!/^studio-[a-f0-9-]+\.json$/.test(PathUtils.filename(path)))continue;
+          try{entries.push(validateBackup(await IOUtils.readJSON(path)))}catch{skipped++}
+        }
+        if(token!==generation)return;
+        entries.sort((a,b)=>b.time-a.time).forEach(v=>addBackup(v));
+        status.textContent=skipped?skipped+' unreadable backup(s) skipped.':entries.length?'Newest first':'No backups yet.';
+        create.disabled=false;
+      }catch(err){status.textContent='Could not open the backup folder. '+err.message}
+    }
+
+    add(shadow,'style',`
+      .actions{gap:5px}.actions button,header button:not(.primary),.backupCard button:not(.primary),.adjust button{
+        background:color-mix(in srgb,var(--ink) 6%,var(--base));border:1px solid var(--line);color:var(--ink);border-radius:7px}
+      .actions button:hover,header button:not(.primary):hover,.backupCard button:not(.primary):hover,.adjust button:hover{background:var(--tint)}
+      .actions button:disabled{opacity:.55}
+      .actions .shift{background:var(--tint)}
+      .row .visibility,.row .parentEdit{padding:1px 7px;border-radius:5px;font-size:11px;line-height:16px;font-weight:500}
+      .row .visibility{background:var(--hover);color:var(--muted);min-width:43px;justify-content:center}
+      .row .visibility:hover,.row.off .visibility{color:var(--legible,var(--strong));background:var(--tint)}
+      .row .visibility:hover{box-shadow:inset 0 0 0 1px var(--accent)}
+      .row.off{cursor:default}.row.off label span,.row.off i,.row.off .iconFocus i{opacity:.85}
+      .row.separator{height:20px}.row.separator .visibility{font-size:10.5px;line-height:14px}
+      .row .separatorName{color:var(--muted)}
+      .hiddenHeading{display:flex;align-items:center;gap:8px;grid-column:1/-1;border-top:1px solid var(--line);margin:14px 4px 8px;padding-top:12px}
+      .hiddenHeading span{font-size:12px;color:var(--muted)}
+      .menuColumn:empty{display:none}
+      .backupCard{width:min(500px,92vw);padding:18px;display:flex;flex-direction:column;gap:14px}
+      .backupCard p{margin:0;line-height:1.5;overflow-wrap:anywhere}
+      .backupCard header,.backupCard footer{padding:0;gap:8px;border:0;top:0}
+      .backupCard .saveLine,.savedLine{display:flex;align-items:center;gap:10px}
+      .backupCard input,.iconCategory{font:inherit;color:inherit;background:var(--soft);border:1px solid var(--line);padding:9px;border-radius:8px;min-width:0;flex:1}
+      .savedBackups{display:block;overflow:auto;max-height:42vh}
+      .savedLine{padding:10px 0;border-top:1px solid var(--line)}
+      .savedLine section{flex:1;overflow-wrap:anywhere;gap:3px}
+      .savedLine small,.backupStatus{color:var(--muted);font-size:12px}
+      .choices .iconCategory{width:100%;margin:7px 0 0}
+      .choices .iconCategory option{color:CanvasText;background:Canvas}
+      @media(max-height:820px) and (min-width:761px){.row.separator{height:18px}.row{height:21px}}
+      @media(max-width:800px){header{flex-wrap:wrap}.actions button{padding:5px}.row{gap:4px}}
+    `);
+
     const chosen=new Set();
     let anchor=null;
     const canSort=()=>flag('enabled',true)&&flag('sort',true);
@@ -3195,7 +3613,7 @@ footer{gap:12px}
     }
     function updateCount(){
       const commands=data.filter(a=>!a.divider);
-      count.textContent=chosen.size?chosen.size+' selected':commands.filter(a=>!flag(a.key)).length+' of '+commands.length+' checked';
+      count.textContent=chosen.size?chosen.size+' selected':commands.filter(a=>!flag(a.key)).length+' of '+commands.length+' shown';
       groupButton.disabled=!data.some(canNest);
       for(const b of [up,down,clear])b.hidden=!chosen.size;
     }
@@ -3253,7 +3671,7 @@ footer{gap:12px}
     }
     panel.sync=sync;
     panel.historyKey=e=>{
-      if(!manager.hidden||!picker.hidden||!overlay.hidden||!(e.ctrlKey||e.metaKey)||e.altKey)return false;
+      if(!modal.hidden||!manager.hidden||!picker.hidden||!overlay.hidden||!(e.ctrlKey||e.metaKey)||e.altKey)return false;
       if(shadow.activeElement===find&&find.value)return false;
       if(!['KeyZ','KeyY'].includes(e.code))return false;
       e.preventDefault();e.stopPropagation();
@@ -3273,7 +3691,7 @@ footer{gap:12px}
       if(!toggle)chosen.clear();
       if(e.shiftKey&&anchor&&data.includes(anchor)){
         const x=data.indexOf(anchor),y=data.indexOf(a);
-        for(const n of data.slice(Math.min(x,y),Math.max(x,y)+1))if(!locked(n))chosen.add(n.key);
+        for(const n of data.slice(Math.min(x,y),Math.max(x,y)+1))if(!immovable(n))chosen.add(n.key);
       }else{
         if(toggle&&chosen.has(a.key))chosen.delete(a.key);else chosen.add(a.key);
         anchor=a;
@@ -3284,12 +3702,12 @@ footer{gap:12px}
     function move(target,after){
       if(!canSort()||!chosen.size||find.value.trim()||!target||locked(target)||chosen.has(target.key))return;
       const picked=data.filter(a=>chosen.has(a.key));
-      const rest=data.filter(a=>!locked(a)&&!chosen.has(a.key));
+      const rest=data.filter(a=>!immovable(a)&&!chosen.has(a.key));
       const at=rest.indexOf(target);
       if(at<0)return;
       rest.splice(at+Number(after),0,...picked);
       let i=0;
-      const ordered=data.map(a=>locked(a)?a:rest[i++]);
+      const ordered=data.map(a=>immovable(a)?a:rest[i++]);
       if(ordered.every((a,i)=>data[i]===a))return;
       const markers=new Set(saved(id).filter(k=>k.startsWith('show.sep.')));
       for(const a of picked)if(a.divider)markers.add('show.'+a.key);
@@ -3300,71 +3718,72 @@ footer{gap:12px}
       pickedRows[after?pickedRows.length-1:0]?.scrollIntoView({block:'nearest'});
     }
     function step(dir){
-      const list=data.filter(a=>!locked(a));
+      const list=data.filter(a=>!immovable(a));
       const selected=list.filter(a=>chosen.has(a.key));
       if(!selected.length)return;
       const edge=dir<0?selected[0]:selected[selected.length-1];
       move(list[list.indexOf(edge)+dir],dir>0);
     }
+    const visibilityKey=a=>a.divider?dividerPref(id,a):a.key;
+    const isOff=a=>flag(visibilityKey(a));
+    const immovable=a=>locked(a)||isOff(a);
     function render(){
       updateCount();drag=null;
       const q=find.value.trim().toLowerCase();
-      const arr=data.filter(a=>(a.label+' '+a.group).toLowerCase().includes(q));
+      const matches=data.filter(a=>(a.label+' '+a.group).toLowerCase().includes(q));
       const scroll=grid.scrollTop;grid.replaceChildren();
-      if(!arr.length){el(grid,'div','empty','No matching actions');return}
-      const height=a=>a.divider?0.56:1;
-      const half=arr.reduce((sum,a)=>sum+height(a),0)/2;
-      let cut=0,total=0;
-      while(cut<arr.length&&total<half)total+=height(arr[cut++]);
+      if(!matches.length){el(grid,'div','empty','No matching actions');return}
+      const hidden=matches.filter(isOff),shown=matches.filter(a=>!isOff(a));
+      const height=a=>a.divider?0.8:1;
       let position=0;
-      for(const part of [arr.slice(0,cut),arr.slice(cut)]){
-        const col=el(grid,'div');col.style.minWidth='0';
-        for(const a of part){
-          const row=el(col,'div','row');
-          row.dataset.key=a.key;
-          row.draggable=canSort()&&!q&&!locked(a);
-          row.title=a.label+(locked(a)?' (visibility only)':q?' (clear search to reorder)':!canSort()?' (enable custom order to move)':' - Ctrl-click to add, Shift-click for range, Alt + Up / Down to move');
-          row.setAttribute('aria-label',a.label);
-          const num=el(row,'small','position',a.divider?'':String(++position));
-          num.setAttribute('aria-hidden','true');
-          const grip=el(row,'div','grip');
-          if(!row.draggable)grip.style.visibility='hidden';
-          if(a.divider){
-            row.classList.add('separator');
-            const key=dividerPref(id,a);
-            const overridden=all.checked||here.checked;
-            el(row,'div','rule');
-            const toggle=el(row,'input');
-            toggle.type='checkbox';
-            toggle.checked=!flag(key);
-            toggle.disabled=overridden;
-            toggle.setAttribute('aria-label','Show '+a.label);
-            toggle.title=overridden?'Turn off Hide all separators and Hide in this menu to change this setting':'Show '+a.label;
-            row.classList.toggle('muted',overridden||!toggle.checked);
-            toggle.onchange=()=>{
-              edit({[key]:toggle.checked?null:true});
-              row.classList.toggle('muted',!toggle.checked);
-            };
-          }else{
-            const change=button(row,'',e=>{e.stopPropagation();openPicker(a)},glyph(a),'iconFocus');
-            change.title='Change icon for '+a.label;change.setAttribute('aria-label',change.title);
-            if(a.parent){
-              const manage=button(row,'Edit ('+a.children.length+')',e=>{e.stopPropagation();showParent(a)},null,'parentEdit');
-              manage.title='Edit or ungroup '+a.label;
+      function sectionRows(arr,off){
+        if(!arr.length)return;
+        if(off){
+          const bar=el(grid,'div','hiddenHeading');
+          el(bar,'strong','','Hidden Menus');el(bar,'span','',String(arr.length));
+        }
+        const half=arr.reduce((sum,a)=>sum+height(a),0)/2;
+        let cut=0,total=0;
+        while(cut<arr.length&&total<half)total+=height(arr[cut++]);
+        for(const part of [arr.slice(0,cut),arr.slice(cut)]){
+          const col=el(grid,'div','menuColumn');col.style.minWidth='0';
+          for(const a of part){
+            const row=el(col,'div','row'+(off?' off':''));
+            row.dataset.key=a.key;
+            row.draggable=!off&&canSort()&&!q&&!locked(a);
+            row.title=a.label+(off?' (hidden)':locked(a)?' (visibility only)':q?' (clear search to reorder)':!canSort()?' (enable custom order to move)':' - Ctrl-click to add, Shift-click for range, Alt + Up / Down to move');
+            row.setAttribute('aria-label',a.label);
+            const num=el(row,'small','position',a.divider||off?'':String(++position));
+            num.setAttribute('aria-hidden','true');
+            const grip=el(row,'div','grip');
+            if(!row.draggable)grip.style.visibility='hidden';
+            if(a.divider){
+              row.classList.add('separator');
+              row.classList.toggle('muted',all.checked||here.checked||off);
+              if(off)el(row,'small','separatorName',a.label);
+              el(row,'div','rule');
+            }else{
+              const change=button(row,'',e=>{e.stopPropagation();openPicker(a)},glyph(a),'iconFocus');
+              change.title='Change icon for '+a.label;change.setAttribute('aria-label',change.title);
+              const lab=el(row,'label');el(lab,'span','',a.label);
+              if(a.parent){
+                const manage=button(row,'Edit',e=>{e.stopPropagation();showParent(a)},null,'parentEdit');
+                manage.title='Edit '+a.label+' ('+a.children.length+' entries)';
+              }
             }
-            const lab=el(row,'label');el(lab,'span','',a.label);
-            const box=el(lab,'input');box.type='checkbox';box.checked=!flag(a.key);
-            row.classList.toggle('off',!box.checked);
-            box.onchange=()=>{
-              edit({[a.key]:!box.checked});
-              row.classList.toggle('off',!box.checked);updateCount();
-            };
-            lab.onclick=e=>{if(e.target!==box&&row.draggable)e.preventDefault()};
-          }
+            const toggle=button(row,off?'Show':'Hide',e=>{
+              e.stopPropagation();
+              edit({[visibilityKey(a)]:off?null:true});
+              chosen.delete(a.key);anchor=null;render();
+            },null,'visibility');
+            toggle.setAttribute('aria-label',(off?'Show ':'Hide ')+a.label);
+            toggle.title=a.divider&&(all.checked||here.checked)?'Your individual choice applies when the separator override is off.':toggle.getAttribute('aria-label');
+            if(!row.draggable)continue;
+
           if(!row.draggable)continue;
           row.tabIndex=0;
           row.onclick=e=>{
-            if(e.target.localName==='input')return;
+            if(e.target.closest?.('button,input'))return;
             e.preventDefault();pick(a,e);row.focus({preventScroll:true});
           };
           row.onkeydown=e=>{
@@ -3391,6 +3810,9 @@ footer{gap:12px}
           };
         }
       }
+      }
+      sectionRows(shown,false);
+      sectionRows(hidden,true);
       paintSelection();grid.scrollTop=scroll;
     }
     find.oninput=()=>{clearChoice();render();grid.scrollTop=0};

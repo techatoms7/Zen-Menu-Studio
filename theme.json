@@ -1,10 +1,10 @@
 {
   "id": "zen-menu-studio",
   "name": "Menu Studio",
-  "description": "Group Zen context commands in custom parent menus, choose from 109 icons and arrange commands and separators.",
+  "description": "Move, group and hide Zen menu items, back up your layouts and choose from 195 icons.",
   "author": "techatoms7",
-  "version": "1.4.2",
-  "updatedAt": "2026-12-17T08:10:00Z",
+  "version": "1.5.0",
+  "updatedAt": "2026-12-17T08:25:00Z",
   "style": {
     "chrome": "chrome.css"
   },

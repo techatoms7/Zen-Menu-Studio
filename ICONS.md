@@ -1,6 +1,6 @@
-# Menu Studio · 109 icons
+# Menu Studio · 195 icons
 
-Open **New parent** and click the folder beside the name. Search by any part of a name below. You can also click the icon of an existing parent or command. Search **More** or **Others** for three vertical dots, or **Menu** for three horizontal dots. The default parent icon is **folder**.
+Click a command or parent icon to open the picker. Search by name or choose a category. Search **Others** for the vertical ellipsis. Alternative designs are marked **(alt)**. Icons are loaded from Zen and its browser toolkit.
 
 ## Folders and tabs
 
@@ -25,3 +25,19 @@ Open **New parent** and click the folder beside the name. Search by any part of 
 ## Symbols
 
 `plus`, `check`, `close`, `close filled round`, `info`, `help`, `heart`, `heart circle fill`, `sparkles`, `bolt`, `lightbulb`, `moon stars`, `face sun`, `dice`, `dart down`, `wand sparkle`, `square wand sparkle`, `boost`, `hammer`, `more`
+
+## Tabs and windows
+
+`new tab`, `closed tabs`, `open tabs`, `tabs`, `search tabs`, `synced tabs`, `Add tab`, `Move tab`, `tab crashed`, `split view left`, `split view right`, `sidebar collapsed`, `sidebar expanded`, `sidebar collapsed right`, `sidebar expanded right`, `Bookmarks toolbar`, `topsites`
+
+## Browser tools
+
+`sync`, `send tab`, `sort`, `import`, `reader mode`, `grid sparkle`, `history`, `lightning bolt`, `contrast`, `calendar`, `Payment methods`, `personal info`, `device desktop`, `device phone`, `device tablet`, `device tv`, `device vr`, `login`, `fingerprint`, `tracking protection active`, `tracking protection disabled`, `Insecure connection`, `Connection warning`
+
+## Page and text tools
+
+`find in page (alt)`, `clipboard (alt)`, `edit outline (alt)`, `highlighter (alt)`, `comment (alt)`, `highlights (alt)`, `tab notes (alt)`, `Open in new window`, `pdf (alt)`, `page portrait (alt)`, `page landscape (alt)`, `presentation mode (alt)`, `color picker (alt)`, `swap horizontal (alt)`, `move (alt)`, `performance (alt)`, `local host (alt)`, `newsfeed (alt)`, `users (alt)`, `experiments (alt)`, `plugin (alt)`, `cursor arrow (alt)`
+
+## Icon variants
+
+`Show`, `Hide`, `double checkmark (alt)`, `check filled (alt)`, `rating star (alt)`, `thumbs up (alt)`, `thumbs down (alt)`, `close fill (alt)`, `info filled (alt)`, `warning fill 12 (alt)`, `security warning (alt)`, `security broken (alt)`, `undo (alt)`, `arrow counterclockwise (alt)`, `plus (alt)`, `minus (alt)`, `sun (alt)`, `moon (alt)`, `link (alt)`, `folder (alt)`, `print (alt)`, `settings (alt)`, `heart (alt)`, `reload (alt)`

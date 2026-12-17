@@ -1,12 +1,12 @@
-# Menu Studio for Zen · 1.4.2
+# Menu Studio for Zen · 1.5.0
 
 Open **… → Menu Studio** directly below Zen’s **Settings**, or press **Ctrl + Alt + Shift + M**. Changes save automatically and apply the next time you open a menu. Escape closes the picker or preview first, then the editor.
 
 ## Custom parent menus
 
 1. Select visible commands in a single menu with Ctrl-click or Shift-click. Click **New parent**. You can also start with no selection and choose entries in the dialog.
-2. Enter a name and click the folder beside it to pick one of [109 icons](ICONS.md). Check the items to include, adjust their order with the arrows and click **Save**.
-3. Drag the parent to reposition it. Click **Edit** to rename it, adjust membership, toggle individual commands or **Ungroup**. Click its icon to change it. Open **Preview menu** and expand the parent to check its contents.
+2. Enter a name and click the folder beside it to pick one of [195 icons](ICONS.md). Check the items to include, adjust their order with the arrows and click **Save**.
+3. The parent row shows its icon, name, **Edit** and **Hide**. Drag the parent to reposition it. Click **Edit** to rename it, adjust membership, toggle individual commands or **Ungroup**. Click its icon to change it. Open **Preview menu** and expand the parent to check its contents.
 
 The picker starts with hidden commands filtered out. **Show hidden menus** reveals them for this dialog only. Hidden members stay in existing parents when you save. Separators are visual dividers only in this picker. They remain movable in the main editor. Search **More** or **Others** in the icon picker for vertical dots, or **Menu** for horizontal dots.
 
@@ -18,7 +18,7 @@ Choose a menu in the sidebar. Follow the numbers down the left column, then the 
 
 | Action | Control |
 | --- | --- |
-| Show or hide a command | Tick or untick its checkbox |
+| Hide or restore a row | Click **Hide**. Scroll to **Hidden Menus** at the bottom and click **Show** to return it to its saved position. |
 | Select one command or separator | Click its text, grip or horizontal line |
 | Select separate rows | Ctrl-click each row |
 | Select a range | Click the first row and Shift-click the last |
@@ -28,17 +28,25 @@ Choose a menu in the sidebar. Follow the numbers down the left column, then the 
 
 A selection moves as one block in its existing order. **Clear** clears the selection. The editor keeps up to 80 undo steps in the current window, including changes to visibility, icons and order. History lasts until the window closes or the mod reloads. Text editing shortcuts work normally inside an active search.
 
-**Reset order** restores the native layout for the current menu. **Show all** clears its individual command and separator filters. Turning off **Custom order** pauses reordering without deleting the saved sequence. Turning off **Enabled** pauses menu customizations.
+**Reset order** asks for confirmation before restoring the native order for the current menu. Cancel leaves everything in place. **Show all** clears its individual command and separator filters. Turning off **Custom order** pauses reordering without deleting the saved sequence. Turning off **Enabled** pauses menu customizations.
 
 ## Separators and previews
 
-Uncheck the box at the right end of a separator to hide only that line. Hidden lines stay dashed in the editor. Check a line to restore it, or use Undo. These choices are saved separately for each menu and follow the divider when you move it. The two hide-all options temporarily override individual checkboxes without erasing your choices. The parent picker still shows only non-interactive lines.
+Click **Hide** on a separator to move it to **Hidden Menus**. Restore it with **Show** or Undo. The two hide-all options temporarily override individual choices without erasing them. Separators in the parent picker remain non-interactive.
 
 Drag existing separators just like commands. **Hide all separators** and **Hide in this menu** keep dividers editable as dashed lines. Automatic cleanup normally suppresses leading, trailing and repeated separators. Previously saved orders keep their divider slots until you edit the layout.
 
 **Preview menu** follows the editor sequence and skips hidden commands when customization is active. Zen shows only actions applicable to the current context. It can generate additional actions when a menu opens. The page navigation buttons and nested pinned-page commands have fixed positions.
 
+## Backups
+
+Click **Backups** in the top bar. Keep the suggested local date and time or type a name, then click **Save backup**. Each snapshot includes all Menu Studio settings, including hidden rows, menu order, custom parents and icon choices. Zen stores separate JSON files in the current profile’s `menu-studio-backups` folder. Reusing a name creates another snapshot. Copy this folder separately before deleting the profile.
+
+Select **Restore** beside a saved backup and confirm to replace the current settings. You can undo the restore in the same window.
+
 ## Icons
+
+Click a command or parent icon to search [195 icons](ICONS.md) or browse by category. Options include new tab, search tabs, split view, synced tabs and sidebar variations.
 
 Enable **Menu icons** to use Studio icons in the actual right-click menus. The option starts off. Move the sidebar sliders to set size from 12 to 24 px and choose Light, Regular, Medium or Bold. The samples and preview reflect these settings. Thickness is an optical adjustment to the original Zen SVGs. **Reset icons** restores the default size and thickness. Use **Default** in the picker to undo an individual replacement.
 
@@ -46,7 +54,7 @@ Native checkmarks, radio buttons and the page navigation strip keep their built-
 
 ## What is covered
 
-The 251 visibility settings cover tabs, folders, workspaces, page content, links, text, PDF, media, bookmarks, history, downloads, extensions and toolbar commands. Sine’s **hide items** switches have the opposite sense to Studio’s visibility checkboxes.
+The 251 visibility settings cover tabs, folders, workspaces, page content, links, text, PDF, media, bookmarks, history, downloads, extensions and toolbar commands. Sine’s **hide items** switches also control individual commands.
 
 - **Sidebar & Toolbar** covers the menu opened on empty space in Zen’s tab sidebar. Zen shares this menu with the toolbar. New Folder, Live Folder, Theme, Set Profile and compact-mode commands are included.
 - **Tabs → Share submenu** controls the whole Share parent separately from **Share selected tabs**.
