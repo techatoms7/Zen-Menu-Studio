@@ -1,10 +1,10 @@
 {
   "id": "zen-menu-studio",
   "name": "Menu Studio",
-  "description": "Customize Zen menus with a multi-row tab menu with optional icon labels, menu and submenu animations, 195 icons, custom parents and backups.",
+  "description": "Customize Zen menus with compact multi-row tab actions, menu and submenu animations, 195 icons, custom parents and backups.",
   "author": "techatoms7",
-  "version": "1.8.0",
-  "updatedAt": "2026-12-17T14:20:00Z",
+  "version": "1.8.1",
+  "updatedAt": "2026-12-17T14:35:00Z",
   "style": {
     "chrome": "chrome.css"
   },

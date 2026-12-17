@@ -1,4 +1,4 @@
-# Menu Studio for Zen · 1.8.0
+# Menu Studio for Zen · 1.8.1
 
 Open **… → Menu Studio** directly below Zen’s **Settings**, or press **Ctrl + Alt + Shift + M**. Changes save automatically and apply the next time you open a menu. Escape closes the picker or preview first, then the editor.
 
@@ -8,8 +8,8 @@ Open **Tabs → Quick row** and select commands in the order you want them to ap
 
 - **Icons per row** sets one to six columns. Extra commands wrap onto new rows. For example, ten commands at four columns make rows of four, four and two.
 - **Quick row icon size** ranges from 12 to 32 px. It starts at the current menu icon size and becomes independent when you save the Quick row settings.
-- **Show labels below icons** starts off. Long labels are shortened to fit. Hover to see the full command.
-- **Row height** ranges from 28 to 60 px (default 40 px). Each row grows automatically if the icon and label need more space.
+- **Quick row thickness** starts at the menu setting. Choose Light, Regular, Medium or Bold and save to set it independently.
+- **Row height** ranges from 28 to 60 px (default 40 px). Rows only grow to fit the icon plus 4 px. Hover over an icon to see the command name.
 
 When you right-click a tab, available actions fill the grid at the top. The editor marks each selected action with its position and retains its normal position for when you remove it from the row. Hidden commands and commands assigned to custom parents are skipped. Submenus and separators stay in the vertical list. The row uses Studio icons even when **Menu icons** is off.
 

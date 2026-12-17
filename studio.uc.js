@@ -2250,7 +2250,7 @@
     return svg;
   }
   const filters=filterDefs(document.documentElement);
-  const weightFilter=()=>iconWeight()===1?'none':'url("#ms-weight-'+iconWeight()+'")';
+  const weightFilter=(level=iconWeight())=>level===1?'none':'url("#ms-weight-'+level+'")';
 
   // Keep a bounded session history of explicit edits, including bulk actions.
   const iconSets={
@@ -2722,7 +2722,7 @@
   function current(k){
     if(!prefs.prefHasUserValue(k))return null;
     if(k==='quickRow'||k.startsWith('parents.')||k.startsWith('order.')||k.startsWith('glyph.'))return prefs.getStringPref(k);
-    if(k==='quickHeight'||k==='quickColumns'||k==='quickSize'||k.startsWith('motion')||k==='iconSize'||k==='iconWeight')return prefs.getIntPref(k);
+    if(k==='quickHeight'||k==='quickColumns'||k==='quickSize'||k==='quickWeight'||k.startsWith('motion')||k==='iconSize'||k==='iconWeight')return prefs.getIntPref(k);
     return prefs.getBoolPref(k);
   }
   function write(k,v){
@@ -2880,16 +2880,17 @@
   const quickHeight=()=>number('quickHeight',40,28,60);
   const quickColumns=()=>number('quickColumns',6,1,6);
   const quickSize=()=>number('quickSize',iconSize(),12,32);
-  const quickConfig=()=>({columns:quickColumns(),size:quickSize(),height:quickHeight(),labels:flag('quickLabels')});
-  // Only rendered commands occupy grid cells. Grow rows enough to fit a caption.
-  function quickGrid(group,count,{columns,size,height,labels}=quickConfig()){
+  const quickWeight=()=>number('quickWeight',iconWeight(),0,3);
+  const quickConfig=()=>({columns:quickColumns(),size:quickSize(),weight:quickWeight(),height:quickHeight()});
+  // Only rendered commands occupy grid cells.
+  function quickGrid(group,count,{columns,size,height,weight=quickWeight()}=quickConfig()){
     const cols=Math.max(1,Math.min(count,columns));
-    const row=Math.max(height,size+(labels?20:4));
+    const row=Math.max(height,size+4);
     group.style.setProperty('--ms-cols',String(cols));
+    group.style.setProperty('--ms-quick-weight',weightFilter(weight));
     group.style.setProperty('--ms-row',row+'px');
     group.style.setProperty('--ms-quick-size',size+'px');
-    group.style.setProperty('--ms-quick-width',(cols*(labels?72:Math.max(32,size+8))+(cols-1)*2+8)+'px');
-    group.toggleAttribute('data-ms-labels',labels);
+    group.style.setProperty('--ms-quick-width',(cols*Math.max(32,size+8)+(cols-1)*2+8)+'px');
     return row;
   }
   const quickKeys=()=>[...new Set(prefs.getStringPref('quickRow','').split(',').filter(Boolean))];
@@ -2935,8 +2936,7 @@
       '#tabContextMenu > [data-ms-quick]{display:grid!important;grid-template-columns:repeat(var(--ms-cols),minmax(0,1fr))!important;grid-auto-rows:var(--ms-row)!important;min-width:var(--ms-quick-width)!important;box-sizing:border-box!important;height:auto!important;padding:1px 4px!important;margin-bottom:3px;gap:2px;border-bottom:'+(flag('lines')||flag('lines.tabContextMenu')?'0':'1px solid color-mix(in srgb,currentColor 18%,transparent)')+'}'+
       '#tabContextMenu [data-ms-quick] > menuitem:not([hidden]){display:flex!important;flex-direction:column!important;gap:2px!important;min-width:0!important;align-items:center!important;justify-content:center!important;height:100%!important;max-height:none!important;min-height:0!important;padding:0 3px!important;margin:0!important}'+
       '#tabContextMenu [data-ms-quick] > menuitem > :not(.menu-icon){display:none!important}'+
-      '#tabContextMenu [data-ms-quick][data-ms-labels] > menuitem::after{content:attr(aria-label)!important;display:block!important;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:11px/14px system-ui;text-align:center;pointer-events:none}'+
-      '#tabContextMenu [data-ms-quick] > menuitem > .menu-icon{display:block!important;visibility:inherit!important;content:var(--ms-quick-image)!important;rotate:var(--ms-quick-turn);margin:0!important;-moz-context-properties:fill,stroke;fill:currentColor;stroke:currentColor;width:var(--ms-quick-size)!important;height:var(--ms-quick-size)!important;max-width:none!important;max-height:none!important;flex:none!important;filter:'+weightFilter()+'!important}';
+      '#tabContextMenu [data-ms-quick] > menuitem > .menu-icon{display:block!important;visibility:inherit!important;content:var(--ms-quick-image)!important;rotate:var(--ms-quick-turn);margin:0!important;-moz-context-properties:fill,stroke;fill:currentColor;stroke:currentColor;width:var(--ms-quick-size)!important;height:var(--ms-quick-size)!important;max-width:none!important;max-height:none!important;flex:none!important;filter:var(--ms-quick-weight)!important}';
   }
 
   function refreshIcons(){
@@ -3603,10 +3603,7 @@ footer{gap:12px}
         height:100%;min-height:0;min-width:0;padding:0 3px;box-sizing:border-box;
       }
       .quickEditor button{cursor:grab}
-      .preview .quickSample i{width:var(--ms-quick-size);height:var(--ms-quick-size);margin:0;flex:none;filter:var(--ms-weight)}
-      .preview .quickSample[data-ms-labels]>:is(button,div)::after{
-        content:attr(aria-label);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:11px/14px system-ui;
-      }
+      .preview .quickSample i{width:var(--ms-quick-size);height:var(--ms-quick-size);margin:0;flex:none;filter:var(--ms-quick-weight)}
       .quickEditor button.active{background:var(--accent)!important;color:var(--button-ink,white)!important}
       .quickEditor button.over{outline:2px solid var(--accent)}
       .motionLine,.quickPick,.quickSample{display:flex;align-items:center;gap:10px}
@@ -3681,9 +3678,8 @@ footer{gap:12px}
       }
       const [columns,columnOut]=control('Icons per row','quickColumns',1,6,quickColumns());
       const [size,sizeOut]=control('Quick row icon size','quickSize',12,32,quickSize());
+      const [weight,weightOut]=control('Quick row thickness','quickWeight',0,3,quickWeight());
       const [height,readout]=control('Row height','quickHeight',28,60,quickHeight());
-      const line=el(card,'label','motionLine');el(line,'span','','Show labels below icons');
-      const labels=el(line,'input','quickLabels');labels.type='checkbox';labels.checked=flag('quickLabels');labels.onchange=resize;
       const example=el(card,'div','quickSample quickEditor');
       const controls=el(card,'div','quickControls');
       let selected=quickKeys()[0],dragKey=null;
@@ -3696,9 +3692,10 @@ footer{gap:12px}
       function resize(){
         columnOut.textContent=columns.value;
         sizeOut.textContent=size.value+' px';
-        const row=quickGrid(example,keys.length,{columns:+columns.value,size:+size.value,height:+height.value,labels:labels.checked});
+        weightOut.textContent=['Light','Regular','Medium','Bold'][+weight.value];
+        const row=quickGrid(example,keys.length,{columns:+columns.value,weight:+weight.value,size:+size.value,height:+height.value});
         readout.textContent=row+' px'+(row>+height.value?' (fit)':'');
-        readout.title='Rows grow to fit the icon and label.';
+        readout.title='Rows grow to fit the icon.';
       }
       function moveKey(k,to){
         const from=keys.indexOf(k);
@@ -3751,7 +3748,7 @@ footer{gap:12px}
       }
       draw();
       const bar=el(card,'footer');button(bar,'Clear',()=>{keys.length=0;draw()});el(bar,'span','space');
-      button(bar,'Cancel',hideCard);button(bar,'Save',()=>{hideCard();edit({quickColumns:+columns.value,quickSize:+size.value,quickLabels:labels.checked,quickHeight:+height.value,quickRow:keys.join(',')||null});load()},null,'primary');
+      button(bar,'Cancel',hideCard);button(bar,'Save',()=>{hideCard();edit({quickColumns:+columns.value,quickSize:+size.value,quickWeight:+weight.value,quickHeight:+height.value,quickRow:keys.join(',')||null});load()},null,'primary');
       list.querySelector('button')?.focus();
     }
 
@@ -3768,7 +3765,7 @@ footer{gap:12px}
       });
     }
     const localDate=date=>date.toLocaleString(undefined,{year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'});
-    const allowedSetting=k=>/^(?:quickRow|quickHeight|quickSize|quickColumns|quickLabels|animate|animateOpen|animateSub|animateClose|motionExit|motionStyle|motionTime|motionAmount|enabled|clean|sort|icons|shortcut|lines|iconSize|iconWeight|(?:lines|hide|divider|order|parents|glyph|parent)\.[\w.:-]+)$/.test(k);
+    const allowedSetting=k=>/^(?:quickRow|quickHeight|quickSize|quickWeight|quickColumns|animate|animateOpen|animateSub|animateClose|motionExit|motionStyle|motionTime|motionAmount|enabled|clean|sort|icons|shortcut|lines|iconSize|iconWeight|(?:lines|hide|divider|order|parents|glyph|parent)\.[\w.:-]+)$/.test(k);
     function snapshot(){
       const out=Object.create(null);
       for(const k of prefs.getChildList(''))if(allowedSetting(k)&&prefs.prefHasUserValue(k))out[k]=current(k);
@@ -3778,6 +3775,8 @@ footer{gap:12px}
       if(!v||v.format!=='zen-menu-studio/1'||typeof v.name!=='string'||!v.name.trim()||!Number.isFinite(v.time)||
          !v.settings||Array.isArray(v.settings)||typeof v.settings!=='object')throw Error('Invalid backup');
       for(const [k,val] of Object.entries(v.settings)){
+        // Older backups can include the retired Quick row label toggle.
+        if(k==='quickLabels'&&typeof val==='boolean'){delete v.settings[k];continue}
         if(!allowedSetting(k))throw Error('Unknown preference');
         if(k.startsWith('glyph.')){
           if(!availableIcons.has(val))throw Error('Unsupported icon');
@@ -3788,6 +3787,8 @@ footer{gap:12px}
         }else if(k==='quickSize'||k==='quickColumns'){
           const [min,max]=k==='quickSize'?[12,32]:[1,6];
           if(!Number.isInteger(val)||val<min||val>max)throw Error('Invalid quick row setting');
+        }else if(k==='quickWeight'){
+          if(!Number.isInteger(val)||val<0||val>3)throw Error('Invalid quick row thickness');
         }else if(k==='quickHeight'){
           if(!Number.isInteger(val)||val<28||val>60)throw Error('Invalid row height');
         }else if(k.startsWith('motion')){
