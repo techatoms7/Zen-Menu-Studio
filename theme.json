@@ -1,0 +1,28 @@
+{
+  "id": "zen-menu-studio",
+  "name": "Menu Studio",
+  "description": "Hide context actions, tidy separators and arrange menus with Ctrl + Alt + Shift + M.",
+  "author": "techatoms7",
+  "version": "1.0.0",
+  "updatedAt": "2026-12-17T06:00:00Z",
+  "style": {
+    "chrome": "chrome.css"
+  },
+  "scripts": {
+    "studio.uc.js": {
+      "include": [
+        "chrome://browser/content/browser.xhtml"
+      ]
+    }
+  },
+  "preferences": "preferences.json",
+  "tags": [
+    "chrome",
+    "layout"
+  ],
+  "fork": [
+    "zen"
+  ],
+  "homepage": "https://github.com/techatoms7/Zen-Menu-Studio",
+  "readme": "https://raw.githubusercontent.com/techatoms7/Zen-Menu-Studio/main/README.md"
+}
