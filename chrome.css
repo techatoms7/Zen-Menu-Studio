@@ -1,0 +1,9 @@
+#zen-menu-studio-panel {
+  position: fixed !important;
+  inset: 0 !important;
+  display: grid !important;
+  place-items: center !important;
+  background: rgb(12 14 25 / 46%);
+  z-index: 2147483647 !important;
+  -moz-window-dragging: no-drag;
+}
