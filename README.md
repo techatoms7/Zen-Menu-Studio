@@ -1,6 +1,16 @@
-# Menu Studio for Zen · 1.5.0
+# Menu Studio for Zen · 1.6.0
 
 Open **… → Menu Studio** directly below Zen’s **Settings**, or press **Ctrl + Alt + Shift + M**. Changes save automatically and apply the next time you open a menu. Escape closes the picker or preview first, then the editor.
+
+## Quick row for tabs
+
+Open **Tabs → Quick row** and select up to six commands in the order you want them to appear. The icons at the top show your selection. Click one to remove it, or choose **Clear** and **Save** to switch off the row. Use **Preview menu** to see the result.
+
+When you right-click a tab, available actions move into an icon row at the top. Hover for labels. The editor marks each selected action with its row number and retains its normal position for when you remove it from the row. Hidden commands and commands assigned to custom parents are skipped. Submenus and separators stay in the vertical list. The row uses Studio icons even when **Menu icons** is off.
+
+## Menu animation
+
+Open **Animation**, enable **Animate menus when they open**, then choose Fade, Slide or Zoom. Adjust duration (60–500 ms), slide distance (1–16 px) or zoom amount (1–16%). Use **Replay** to test and **Save** to apply. This affects supported right-click menus and the Zen application menu. Animation starts off and respects reduced motion.
 
 ## Custom parent menus
 
@@ -40,7 +50,7 @@ Drag existing separators just like commands. **Hide all separators** and **Hide 
 
 ## Backups
 
-Click **Backups** in the top bar. Keep the suggested local date and time or type a name, then click **Save backup**. Each snapshot includes all Menu Studio settings, including hidden rows, menu order, custom parents and icon choices. Zen stores separate JSON files in the current profile’s `menu-studio-backups` folder. Reusing a name creates another snapshot. Copy this folder separately before deleting the profile.
+Click **Backups** in the top bar. Keep the suggested local date and time or type a name, then click **Save backup**. Each snapshot includes all Menu Studio settings, including hidden rows, menu order, custom parents, the quick row, animation and icon choices. Zen stores separate JSON files in the current profile’s `menu-studio-backups` folder. Reusing a name creates another snapshot. Copy this folder separately before deleting the profile.
 
 Select **Restore** beside a saved backup and confirm to replace the current settings. You can undo the restore in the same window.
 
@@ -48,7 +58,7 @@ Select **Restore** beside a saved backup and confirm to replace the current sett
 
 Click a command or parent icon to search [195 icons](ICONS.md) or browse by category. Options include new tab, search tabs, split view, synced tabs and sidebar variations.
 
-Enable **Menu icons** to use Studio icons in the actual right-click menus. The option starts off. Move the sidebar sliders to set size from 12 to 24 px and choose Light, Regular, Medium or Bold. The samples and preview reflect these settings. Thickness is an optical adjustment to the original Zen SVGs. **Reset icons** restores the default size and thickness. Use **Default** in the picker to undo an individual replacement.
+Enable **Menu icons** to use Studio icons in the actual right-click menus. The option starts off. When enabled, size and thickness also apply to standard command icons in Zen’s **…** application menu. The application menu keeps its native artwork and layout. Its commands cannot be hidden or rearranged here. Move the sidebar sliders to set size from 12 to 24 px and choose Light, Regular, Medium or Bold. The samples and preview reflect these settings. Thickness is an optical adjustment to the original Zen SVGs. **Reset icons** restores the default size and thickness. Use **Default** in the picker to undo an individual replacement.
 
 Native checkmarks, radio buttons and the page navigation strip keep their built-in behavior. Some commands provided by other mods may have different names or layouts.
 

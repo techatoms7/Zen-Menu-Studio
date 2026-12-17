@@ -1,10 +1,10 @@
 {
   "id": "zen-menu-studio",
   "name": "Menu Studio",
-  "description": "Move, group and hide Zen menu items, back up your layouts and choose from 195 icons.",
+  "description": "Customize Zen menus with a horizontal tab quick row, opening animations, 195 icons, custom parents and backups.",
   "author": "techatoms7",
-  "version": "1.5.0",
-  "updatedAt": "2026-12-17T08:25:00Z",
+  "version": "1.6.0",
+  "updatedAt": "2026-12-17T08:45:00Z",
   "style": {
     "chrome": "chrome.css"
   },

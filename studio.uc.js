@@ -2721,8 +2721,8 @@
   const past=[],future=[];
   function current(k){
     if(!prefs.prefHasUserValue(k))return null;
-    if(k.startsWith('parents.')||k.startsWith('order.')||k.startsWith('glyph.'))return prefs.getStringPref(k);
-    if(k==='iconSize'||k==='iconWeight')return prefs.getIntPref(k);
+    if(k==='quickRow'||k.startsWith('parents.')||k.startsWith('order.')||k.startsWith('glyph.'))return prefs.getStringPref(k);
+    if(k.startsWith('motion')||k==='iconSize'||k==='iconWeight')return prefs.getIntPref(k);
     return prefs.getBoolPref(k);
   }
   function write(k,v){
@@ -2820,13 +2820,79 @@
     }
     return rules.join('\n');
   }
+  const number=(k,def,min,max)=>Math.min(max,Math.max(min,prefs.getIntPref(k,def)));
+  const motion=()=>({mode:number('motionStyle',1,0,2),ms:number('motionTime',160,60,500),amount:number('motionAmount',6,1,16)});
+  const running=new WeakMap();
+  function play(target,{mode,ms,amount}){
+    running.get(target)?.cancel();
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    const start=mode===1?'translateY(-'+amount+'px)':mode===2?'scale('+(1-amount/100)+')':'none';
+    running.set(target,target.animate([{opacity:0,transform:start},{opacity:1,transform:'none'}],
+      {duration:ms,easing:'cubic-bezier(.18,.8,.24,1)'}));
+  }
+  function animatePopup(e){
+    if(!flag('enabled',true)||!flag('animate'))return;
+    const n=e.target;
+    if(n.id==='appMenu-popup'){
+      const view=n.querySelector('panelmultiview');
+      if(view)play(view,motion());
+    }else if(n.localName==='menupopup'&&(roots.includes(n.id)||roots.some(id=>n.closest('#'+CSS.escape(id))))){
+      play(n.shadowRoot?.querySelector('arrowscrollbox')||n,motion());
+    }
+  }
+  window.addEventListener('popupshown',animatePopup);
+  const quickKeys=()=>[...new Set(prefs.getStringPref('quickRow','').split(',').filter(Boolean))].slice(0,6);
+  function mountQuick(root,state){
+    const keys=quickKeys();
+    if(!keys.length)return;
+    const group=document.createXULElement('menugroup');
+    group.setAttribute('data-ms-quick','');
+    const records=[];
+    state.quick={group,records};
+    for(const key of keys){
+      const pair=[...state.originalEntries].find(([n,a])=>a.key===key&&n.parentNode===root&&
+        n.localName==='menuitem'&&!n.hasAttribute('type')&&!flag(key)&&visible(n));
+      if(!pair)continue;
+      const [node,a]=pair,anchor=document.createComment('quick row');
+      root.insertBefore(anchor,node);
+      records.push({node,anchor,tooltip:node.getAttribute('tooltiptext'),aria:node.getAttribute('aria-label')});
+      const title=node.getAttribute('label')||a.label;
+      node.setAttribute('tooltiptext',title);
+      node.setAttribute('aria-label',title);
+      const name=glyph(a);
+      node.style.setProperty('--ms-quick-image','url("'+iconUrl(name)+'")');
+      node.style.setProperty('--ms-quick-turn',name==='more'?'90deg':'0deg');
+      group.append(node);
+    }
+    if(records.length)root.prepend(group);
+  }
+  function restoreQuick(state){
+    if(!state.quick)return;
+    for(const {node,anchor,tooltip,aria} of state.quick.records){
+      for(const [k,v] of [['tooltiptext',tooltip],['aria-label',aria]])
+        if(v===null)node.removeAttribute(k);else node.setAttribute(k,v);
+      node.style.removeProperty('--ms-quick-image');node.style.removeProperty('--ms-quick-turn');
+      anchor.replaceWith(node);
+    }
+    state.quick.group.remove();
+  }
+  function extraRules(show){
+    if(!flag('enabled',true))return '';
+    const dims='width:'+iconSize()+'px!important;height:'+iconSize()+'px!important;filter:'+weightFilter()+'!important;flex:none!important';
+    return (show?'#appMenu-popup toolbarbutton.subviewbutton > .toolbarbutton-icon {max-width:none!important;max-height:none!important;'+dims+'}':'')+
+      '#tabContextMenu > [data-ms-quick]{display:flex!important;flex-direction:row!important;align-items:center;padding:3px 4px 5px;margin-bottom:3px;gap:2px;border-bottom:'+(flag('lines')||flag('lines.tabContextMenu')?'0':'1px solid color-mix(in srgb,currentColor 18%,transparent)')+'}'+
+      '#tabContextMenu [data-ms-quick] > menuitem:not([hidden]){display:flex!important;flex:1 1 0!important;min-width:32px!important;align-items:center!important;justify-content:center!important;padding:5px!important;margin:0!important}'+
+      '#tabContextMenu [data-ms-quick] > menuitem > :not(.menu-icon){display:none!important}'+
+      '#tabContextMenu [data-ms-quick] > menuitem > .menu-icon{display:block!important;visibility:inherit!important;content:var(--ms-quick-image)!important;rotate:var(--ms-quick-turn);margin:0!important;-moz-context-properties:fill,stroke;fill:currentColor;stroke:currentColor;'+dims+'}';
+  }
+
   function refreshIcons(){
     const show=flag('enabled',true)&&flag('icons');
-    const state=show?iconSize()+'-'+iconWeight():'off';
+    const state=[show,flag('enabled',true),flag('lines'),flag('lines.tabContextMenu'),iconSize(),iconWeight()].join('-');
     if(state===iconState)return;
     iconState=state;
     iconRules=show?buildIconRules():'';
-    iconSheet.textContent=iconRules;
+    iconSheet.textContent=iconRules+extraRules(show);
   }
   function refresh(subject,topic,key){
     if(key?.includes("glyph."))iconState="";
@@ -2897,6 +2963,7 @@
     const state=active.get(root);
     if(!state)return;
     active.delete(root);
+    restoreQuick(state);
     unmountParents(root,state);
     for(const node of state.hiddenDividers||[])node.removeAttribute('data-ms-divider-hidden');
     for(const [node,value] of state.exposed||[])node.setAttribute('hidden',value);
@@ -2920,7 +2987,8 @@
       // Resolve separator identity before moving anything. Anonymous dividers
       // are numbered in Zen's own sequence, never in the displayed order.
       const hasHidden=prefs.getChildList('divider.'+root.id+'.').length>0;
-      if(grouped||hasHidden)state.originalEntries=layout(root,[]).entries;
+      const quick=root.id==="tabContextMenu"&&quickKeys().length;
+      if(grouped||hasHidden||quick)state.originalEntries=layout(root,[]).entries;
       if(hasHidden){
         state.hiddenDividers=[];
         for(const [node,item] of state.originalEntries){
@@ -2931,6 +2999,7 @@
       }
       if(order.length)state.slots=arrange(root,order);
       if(grouped)mountParents(root,state);
+      if(quick)mountQuick(root,state);
     }
     if(active.has(root)&&flag('clean',true))trim(root,active.get(root));
   }
@@ -3114,11 +3183,13 @@ footer{gap:12px}
     el(header,'div','space');
     const search=el(header,'label','search');icon(search,'search-glass');
     const find=el(search,'input');find.type='search';find.setAttribute('aria-label','Find an action');
+    button(header,'Animation',motionDialog,null,'motionOpen');
     button(header,'Backups',showBackups,'save','backupOpen');
     button(header,'Preview menu',preview,null,'primary');
     const exit=button(header,'',close,'close');exit.setAttribute('aria-label','Close Menu Studio');exit.title='Close (Esc)';
     const rail=el(main,'nav','rail'),section=el(main,'section'),title=el(section,'div','title');
     const heading=el(title,'h1'),count=el(title,'span'),actions=el(title,'div','actions');
+    const quickButton=button(actions,'Quick row',quickDialog,null,'quickOpen');
     button(actions,'Reset order',askReset,'history');
     button(actions,'Show all',()=>{
       const resets={};
@@ -3137,7 +3208,7 @@ footer{gap:12px}
     all.addEventListener('change',()=>here.disabled=all.checked);
     el(footer,'div','space');
     const iconToggle=check(footer,'Menu icons','icons');
-    iconToggle.parentElement.title='Use Studio icons in Zen context menus';
+    iconToggle.parentElement.title='Use Studio icons in context menus and adjust Zen application menu icons';
     const custom=check(footer,'Custom order','sort',true);
     const enabledBox=check(footer,'Enabled','enabled',true);
     for(const b of [custom,enabledBox])b.addEventListener('change',load);
@@ -3461,6 +3532,91 @@ footer{gap:12px}
       const top=el(card,'header');el(top,'strong','',title);el(top,'span','space');
       return top;
     }
+    add(shadow,'style',`
+      .motionLine,.quickPick,.quickSample{display:flex;align-items:center;gap:10px}
+      .motionLine{min-height:32px}.motionLine span,.quickPick span{flex:1}
+      .backupCard .motionLine input[type=checkbox]{flex:none;appearance:auto}
+      .motionLine output{min-width:55px;text-align:right}
+      .quickList{overflow:auto;min-height:110px;scrollbar-width:thin}
+      .quickPick{padding:6px 10px;border-radius:7px;cursor:pointer}
+      
+      .motionLine[hidden]{display:none}
+      .backupCard .quickList button.quickPick{border-color:transparent;background:transparent;justify-content:flex-start;text-align:left}
+      .backupCard .quickList button.quickPick:hover{background:var(--hover)}
+      .backupCard .quickList button.quickPick.active{background:var(--tint);border-color:var(--accent)}
+      .quickPick.active small{color:var(--strong);font-weight:700}
+      .quickSample{justify-content:space-evenly;padding:9px;border:1px solid var(--line);border-radius:10px;min-height:42px}
+      .quickSample i{margin:auto}.quickPick small{opacity:.8}
+      .backupCard .motionDemo{border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--soft);display:flex;align-items:center;gap:10px}
+      .row .quickIndex{font-size:10px;opacity:.75;white-space:nowrap}
+    `);
+    function motionDialog(){
+      cardStart('Menu animation');
+      const opts=motion(),line=label=>{const l=el(card,'label','motionLine');el(l,'span','',label);return l};
+      const on=el(line('Animate menus when they open'),'input','motionOn');on.type='checkbox';on.checked=flag('animate');
+      const type=el(line('Effect'),'select','iconCategory motionType');
+      for(const t of ['Fade','Slide','Zoom'])el(type,'option','',t);
+      type.selectedIndex=opts.mode;
+      const range=(label,min,max,val,step)=>{
+        const l=line(label),input=el(l,'input');input.type='range';
+        Object.assign(input,{min,max,step,value:val});return [l,input,el(l,'output')];
+      };
+      const [,time,ms]=range('Duration',60,500,10*Math.round(opts.ms/10),10);
+      const [amountLine,amount,units]=range('Movement',1,16,opts.amount,1);
+      const demo=el(card,'div','motionDemo','New tab');icon(demo,'plus');
+      const values=()=>({mode:type.selectedIndex,ms:+time.value,amount:+amount.value});
+      const update=()=>{
+        ms.textContent=time.value+' ms';amountLine.hidden=!type.selectedIndex;
+        units.textContent=amount.value+(type.selectedIndex===2?'%':' px');
+      };
+      const run=()=>play(demo,values());
+      for(const n of [type,time,amount]){n.oninput=update;n.onchange=()=>{update();run()}}
+      update();
+      el(card,'p','',matchMedia('(prefers-reduced-motion: reduce)').matches?'Reduced motion is on. Animations are paused.':'Applies to supported context menus and the Zen application menu.');
+      const bar=el(card,'footer');button(bar,'Replay',run);el(bar,'span','space');
+      button(bar,'Cancel',hideCard);button(bar,'Save',()=>{
+        hideCard();edit({animate:on.checked,motionStyle:type.selectedIndex,motionTime:+time.value,motionAmount:+amount.value});
+      },null,'primary');
+      on.focus();run();
+    }
+    function quickDialog(){
+      cardStart('Tabs · Quick row');
+      el(card,'p','','Choose up to six commands in the order you want them. Click again to remove one. Hidden commands and commands inside parents stay out of the row.');
+      const example=el(card,'div','quickSample'),list=el(card,'div','quickList');
+      const keys=quickKeys(),byKey=new Map(ungrouped.map(a=>[a.key,a]));
+      const choices=data.filter(a=>!a.divider&&!a.parent&&!isOff(a)&&a.ids.some(k=>{
+        const node=document.getElementById(k);
+        return node?.localName==='menuitem'&&!node.hasAttribute('type')&&node.parentNode?.id==='tabContextMenu';
+      }));
+      const buttons=[];
+      function draw(){
+        example.replaceChildren();
+        if(!keys.length)el(example,'span','','Quick row off');
+        keys.forEach((k,i)=>{
+          const a=byKey.get(k),b=button(example,'',()=>toggle(k),a?glyph(a):'close');
+          b.title='Remove '+(a?.label||k);b.setAttribute('aria-label',b.title);
+          if(!choices.includes(a))b.style.opacity='.45';
+        });
+        for(const [b,k,out] of buttons){
+          const i=keys.indexOf(k);
+          b.classList.toggle('active',i>=0);b.setAttribute('aria-pressed',i>=0?'true':'false');
+          out.textContent=i>=0?String(i+1):'+';b.disabled=i<0&&keys.length>=6;
+        }
+      }
+      function toggle(k){
+        if(keys.includes(k))keys.splice(keys.indexOf(k),1);else if(keys.length<6)keys.push(k);
+        draw();
+      }
+      for(const a of choices){
+        const b=button(list,'',()=>toggle(a.key),glyph(a),'quickPick');
+        b.style.width='100%';el(b,'span','',a.label);buttons.push([b,a.key,el(b,'small')]);
+      }
+      draw();
+      const bar=el(card,'footer');button(bar,'Clear',()=>{keys.length=0;draw()});el(bar,'span','space');
+      button(bar,'Cancel',hideCard);button(bar,'Save',()=>{hideCard();edit({quickRow:keys.join(',')||null});load()},null,'primary');
+      list.querySelector('button')?.focus();
+    }
+
     function confirmAction(title,message,caption,accept,cancel=hideCard){
       cardStart(title);el(card,'p','',message);
       const bar=el(card,'footer');el(bar,'span','space');
@@ -3474,7 +3630,7 @@ footer{gap:12px}
       });
     }
     const localDate=date=>date.toLocaleString(undefined,{year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'});
-    const allowedSetting=k=>/^(?:enabled|clean|sort|icons|shortcut|lines|iconSize|iconWeight|(?:lines|hide|divider|order|parents|glyph|parent)\.[\w.:-]+)$/.test(k);
+    const allowedSetting=k=>/^(?:quickRow|animate|motionStyle|motionTime|motionAmount|enabled|clean|sort|icons|shortcut|lines|iconSize|iconWeight|(?:lines|hide|divider|order|parents|glyph|parent)\.[\w.:-]+)$/.test(k);
     function snapshot(){
       const out=Object.create(null);
       for(const k of prefs.getChildList(''))if(allowedSetting(k)&&prefs.prefHasUserValue(k))out[k]=current(k);
@@ -3489,6 +3645,10 @@ footer{gap:12px}
           if(!availableIcons.has(val))throw Error('Unsupported icon');
         }else if(k.startsWith('order.')||k.startsWith('parents.')){
           if(typeof val!=='string'||!Array.isArray(JSON.parse(val)))throw Error('Invalid layout');
+        }else if(k==='quickRow'){
+          if(typeof val!=='string'||val.split(',').length>6||val.split(',').some(key=>!items.some(a=>a.menu==='tabContextMenu'&&a.key===key)))throw Error('Invalid quick row');
+        }else if(k.startsWith('motion')){
+          if(!Number.isInteger(val)||val<0||val>500)throw Error('Invalid motion');
         }else if(k==='iconSize'||k==='iconWeight'){
           if(!Number.isInteger(val)||val<0||val>100)throw Error('Invalid size');
         }else if(typeof val!=='boolean')throw Error('Invalid toggle');
@@ -3606,6 +3766,7 @@ footer{gap:12px}
     }
     function load(){
       nav.forEach((b,i)=>b.classList.toggle('selected',roots[i]===id));
+      quickButton.hidden=id!=='tabContextMenu';
       heading.textContent=names[roots.indexOf(id)];
       find.value='';find.placeholder='Find in '+heading.textContent;
       chosen.clear();anchor=null;
@@ -3621,14 +3782,19 @@ footer{gap:12px}
       sample.replaceChildren();
       const enabled=flag('enabled',true);
       const linesOff=enabled&&(all.checked||here.checked);
-      let pending=false,shown=0;
+      const quick=enabled&&id==='tabContextMenu'?quickKeys().map(k=>data.find(a=>a.key===k&&!isOff(a))).filter(Boolean):[];
+      if(quick.length){
+        const strip=el(sample,'div','quickSample');
+        for(const a of quick){const col=el(strip,'div');icon(col,glyph(a));col.title=a.label}
+      }
+      let pending=false,shown=quick.length;
       for(const a of data){
         if(a.divider){
           if(!enabled||!flag(dividerPref(id,a)))pending=true;
           continue;
         }
         if(a.parent&&!a.children.some(n=>!n.divider&&(!enabled||!flag(n.key))))continue;
-        if(enabled&&flag(a.key))continue;
+        if(quick.includes(a)||(enabled&&flag(a.key)))continue;
         if(shown&&pending&&!linesOff)el(sample,'hr');
         pending=false;shown++;
         if(a.parent){
@@ -3645,7 +3811,7 @@ footer{gap:12px}
       }
       if(!shown)el(sample,'div','','All actions hidden');
       el(sample,'p','empty','Zen shows only the actions available in the current context.');
-      main.inert=true;overlay.hidden=false;dialog.scrollTop=0;back.focus();
+      main.inert=true;overlay.hidden=false;dialog.scrollTop=0;back.focus();if(enabled&&flag("animate"))play(dialog,motion());
     }
     function historyStep(redo){
       const src=redo?future:past,dst=redo?past:future;
@@ -3766,6 +3932,8 @@ footer{gap:12px}
               const change=button(row,'',e=>{e.stopPropagation();openPicker(a)},glyph(a),'iconFocus');
               change.title='Change icon for '+a.label;change.setAttribute('aria-label',change.title);
               const lab=el(row,'label');el(lab,'span','',a.label);
+              const index=id==='tabContextMenu'?quickKeys().indexOf(a.key):-1;
+              if(index>=0&&!off)el(row,'small','quickIndex','Row '+(index+1));
               if(a.parent){
                 const manage=button(row,'Edit',e=>{e.stopPropagation();showParent(a)},null,'parentEdit');
                 manage.title='Edit '+a.label+' ('+a.children.length+' entries)';
@@ -3832,6 +4000,7 @@ footer{gap:12px}
   window.addEventListener('keydown',keydown,true);
   prefs.addObserver('',refresh);refresh();
   function destroy(){
+    window.removeEventListener("popupshown",animatePopup);
     disposed=true;launcher?.remove();filters.remove();
     window.removeEventListener('popupshowing',appPanel);
     window.removeEventListener('popupshown',appPanel);
