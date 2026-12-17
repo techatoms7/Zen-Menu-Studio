@@ -2722,7 +2722,7 @@
   function current(k){
     if(!prefs.prefHasUserValue(k))return null;
     if(k==='quickRow'||k.startsWith('parents.')||k.startsWith('order.')||k.startsWith('glyph.'))return prefs.getStringPref(k);
-    if(k.startsWith('motion')||k==='iconSize'||k==='iconWeight')return prefs.getIntPref(k);
+    if(k==='quickHeight'||k.startsWith('motion')||k==='iconSize'||k==='iconWeight')return prefs.getIntPref(k);
     return prefs.getBoolPref(k);
   }
   function write(k,v){
@@ -2823,24 +2823,61 @@
   const number=(k,def,min,max)=>Math.min(max,Math.max(min,prefs.getIntPref(k,def)));
   const motion=()=>({mode:number('motionStyle',1,0,2),ms:number('motionTime',160,60,500),amount:number('motionAmount',6,1,16)});
   const running=new WeakMap();
-  function play(target,{mode,ms,amount}){
+  function play(target,{mode,ms,amount},sub=false,exit=false){
     running.get(target)?.cancel();
     if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-    const start=mode===1?'translateY(-'+amount+'px)':mode===2?'scale('+(1-amount/100)+')':'none';
-    running.set(target,target.animate([{opacity:0,transform:start},{opacity:1,transform:'none'}],
-      {duration:ms,easing:'cubic-bezier(.18,.8,.24,1)'}));
+    let start='none';
+    if(mode===1){
+      start='translateY(-'+amount+'px)';
+      if(sub){
+        const popup=target.closest?.('menupopup')||target.getRootNode().host;
+        const left=popup?.parentElement?.getBoundingClientRect().left>target.getBoundingClientRect().left;
+        start='translateX('+(left?amount:-amount)+'px)';
+      }
+    }else if(mode===2)start='scale('+(1-amount/100)+')';
+    running.set(target,target.animate([{opacity:exit&&!target.classList.contains('motionDemo')?1:0,transform:start},{opacity:1,transform:'none'}],
+      {duration:ms,direction:exit?'reverse':'normal',easing:'cubic-bezier(.18,.8,.24,1)'}));
+  }
+  const closingMenus=new Map();
+  function clearClose(n){
+    if(!closingMenus.has(n))return;
+    const previous=closingMenus.get(n);
+    closingMenus.delete(n);
+    n.removeAttribute('data-ms-exit');
+    n.style.removeProperty('--ms-exit-time');
+    if(previous===null)n.removeAttribute('animate');else n.setAttribute('animate',previous);
   }
   function animatePopup(e){
-    if(!flag('enabled',true)||!flag('animate'))return;
     const n=e.target;
+    if(e.type==='popuphidden'||e.type==='popupshowing'){clearClose(n);return}
+    if(!flag('enabled',true)||!flag('animate')||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
     if(n.id==='appMenu-popup'){
       const view=n.querySelector('panelmultiview');
-      if(view)play(view,motion());
-    }else if(n.localName==='menupopup'&&(roots.includes(n.id)||roots.some(id=>n.closest('#'+CSS.escape(id))))){
-      play(n.shadowRoot?.querySelector('arrowscrollbox')||n,motion());
+      if(view&&e.type==='popupshown'&&flag('animateOpen',true))play(view,motion());
+      return;
+    }
+    if(n.localName!=='menupopup'||!roots.some(id=>n.closest('#'+CSS.escape(id))))return;
+    const sub=!!n.parentElement?.closest('menupopup');
+    const box=n.shadowRoot?.querySelector('arrowscrollbox')||n;
+    if(e.type==='popupshown'){
+      if(flag(sub?'animateSub':'animateOpen',true))play(box,motion(),sub);
+    }else if(!sub&&flag('animateClose',true)&&!e.defaultPrevented){
+      // Gecko waits for the popup's own opacity transition when animate is true.
+      // Never cancel dismissal or replay commands. Forced closes can skip the transition.
+      if(!closingMenus.has(n))closingMenus.set(n,n.getAttribute('animate'));
+      const ms=number('motionExit',110,60,400);
+      n.setAttribute('animate','true');
+      n.style.setProperty('--ms-exit-time',ms+'ms');
+      n.setAttribute('data-ms-exit','');
+      void getComputedStyle(n).opacity;
+      play(box,{...motion(),ms},false,true);
+      window.queueMicrotask(()=>{if(e.defaultPrevented){clearClose(n);running.get(box)?.cancel()}});
     }
   }
-  window.addEventListener('popupshown',animatePopup);
+  const motionEvents=['popupshowing','popupshown','popuphiding','popuphidden'];
+  for(const type of motionEvents)window.addEventListener(type,animatePopup,true);
+
+  const quickHeight=()=>number('quickHeight',40,28,60);
   const quickKeys=()=>[...new Set(prefs.getStringPref('quickRow','').split(',').filter(Boolean))].slice(0,6);
   function mountQuick(root,state){
     const keys=quickKeys();
@@ -2879,16 +2916,17 @@
   function extraRules(show){
     if(!flag('enabled',true))return '';
     const dims='width:'+iconSize()+'px!important;height:'+iconSize()+'px!important;filter:'+weightFilter()+'!important;flex:none!important';
-    return (show?'#appMenu-popup toolbarbutton.subviewbutton > .toolbarbutton-icon {max-width:none!important;max-height:none!important;'+dims+'}':'')+
-      '#tabContextMenu > [data-ms-quick]{display:flex!important;flex-direction:row!important;align-items:center;padding:3px 4px 5px;margin-bottom:3px;gap:2px;border-bottom:'+(flag('lines')||flag('lines.tabContextMenu')?'0':'1px solid color-mix(in srgb,currentColor 18%,transparent)')+'}'+
-      '#tabContextMenu [data-ms-quick] > menuitem:not([hidden]){display:flex!important;flex:1 1 0!important;min-width:32px!important;align-items:center!important;justify-content:center!important;padding:5px!important;margin:0!important}'+
+    return 'menupopup[data-ms-exit]{transition:opacity var(--ms-exit-time) ease-in!important;opacity:0!important;pointer-events:none!important}'+
+      (show?'#appMenu-popup toolbarbutton.subviewbutton > .toolbarbutton-icon {max-width:none!important;max-height:none!important;'+dims+'}':'')+
+      '#tabContextMenu > [data-ms-quick]{display:flex!important;flex-direction:row!important;align-items:center;box-sizing:border-box!important;height:'+quickHeight()+'px!important;padding:1px 4px!important;margin-bottom:3px;gap:2px;border-bottom:'+(flag('lines')||flag('lines.tabContextMenu')?'0':'1px solid color-mix(in srgb,currentColor 18%,transparent)')+'}'+
+      '#tabContextMenu [data-ms-quick] > menuitem:not([hidden]){display:flex!important;flex:1 1 0!important;min-width:32px!important;align-items:center!important;justify-content:center!important;height:100%!important;min-height:0!important;padding:0 4px!important;margin:0!important}'+
       '#tabContextMenu [data-ms-quick] > menuitem > :not(.menu-icon){display:none!important}'+
       '#tabContextMenu [data-ms-quick] > menuitem > .menu-icon{display:block!important;visibility:inherit!important;content:var(--ms-quick-image)!important;rotate:var(--ms-quick-turn);margin:0!important;-moz-context-properties:fill,stroke;fill:currentColor;stroke:currentColor;'+dims+'}';
   }
 
   function refreshIcons(){
     const show=flag('enabled',true)&&flag('icons');
-    const state=[show,flag('enabled',true),flag('lines'),flag('lines.tabContextMenu'),iconSize(),iconWeight()].join('-');
+    const state=[show,flag('enabled',true),flag('lines'),flag('lines.tabContextMenu'),quickHeight(),iconSize(),iconWeight()].join('-');
     if(state===iconState)return;
     iconState=state;
     iconRules=show?buildIconRules():'';
@@ -3190,7 +3228,7 @@ footer{gap:12px}
     const rail=el(main,'nav','rail'),section=el(main,'section'),title=el(section,'div','title');
     const heading=el(title,'h1'),count=el(title,'span'),actions=el(title,'div','actions');
     const quickButton=button(actions,'Quick row',quickDialog,null,'quickOpen');
-    button(actions,'Reset order',askReset,'history');
+    button(actions,'Reset order',askReset,'history','resetOrder');
     button(actions,'Show all',()=>{
       const resets={};
       for(const a of [...data,...ungrouped]){
@@ -3533,6 +3571,15 @@ footer{gap:12px}
       return top;
     }
     add(shadow,'style',`
+      .actions button.quickOpen,.actions button.resetOrder{font-weight:600}
+      .actions button.quickOpen{background:var(--accent)!important;color:var(--button-ink,white)!important}
+      .actions button.resetOrder{background:#bd3043!important;color:white!important}
+      .actions button:is(.resetOrder,.quickOpen):hover{filter:brightness(1.12)}
+      .quickControls{display:flex;align-items:center;gap:8px}.quickControls span{flex:1;text-align:center}
+      .backupCard .quickEditor,.sample .quickSample{box-sizing:border-box;min-height:0;flex:none;padding:1px 4px;gap:3px}
+      .quickEditor button{height:100%;padding:0 6px;flex:1;cursor:grab}
+      .quickEditor button.active{background:var(--accent)!important;color:var(--button-ink,white)!important}
+      .quickEditor button.over{outline:2px solid var(--accent)}
       .motionLine,.quickPick,.quickSample{display:flex;align-items:center;gap:10px}
       .motionLine{min-height:32px}.motionLine span,.quickPick span{flex:1}
       .backupCard .motionLine input[type=checkbox]{flex:none;appearance:auto}
@@ -3553,7 +3600,11 @@ footer{gap:12px}
     function motionDialog(){
       cardStart('Menu animation');
       const opts=motion(),line=label=>{const l=el(card,'label','motionLine');el(l,'span','',label);return l};
-      const on=el(line('Animate menus when they open'),'input','motionOn');on.type='checkbox';on.checked=flag('animate');
+      const on=el(line('Enable menu animations'),'input','motionOn');on.type='checkbox';on.checked=flag('animate');
+      const toggle=(label,key)=>{
+        const b=el(line(label),'input',key);b.type='checkbox';b.checked=flag(key,true);return b;
+      };
+      const opening=toggle('Open menus','animateOpen'),closing=toggle('Close context menus','animateClose'),nested=toggle('Open submenus','animateSub');
       const type=el(line('Effect'),'select','iconCategory motionType');
       for(const t of ['Fade','Slide','Zoom'])el(type,'option','',t);
       type.selectedIndex=opts.mode;
@@ -3561,28 +3612,60 @@ footer{gap:12px}
         const l=line(label),input=el(l,'input');input.type='range';
         Object.assign(input,{min,max,step,value:val});return [l,input,el(l,'output')];
       };
-      const [,time,ms]=range('Duration',60,500,10*Math.round(opts.ms/10),10);
+      const [,time,ms]=range('Opening duration',60,500,10*Math.round(opts.ms/10),10);
+      const [,exitTime,exitMs]=range('Closing duration',60,400,number('motionExit',110,60,400),10);
       const [amountLine,amount,units]=range('Movement',1,16,opts.amount,1);
       const demo=el(card,'div','motionDemo','New tab');icon(demo,'plus');
       const values=()=>({mode:type.selectedIndex,ms:+time.value,amount:+amount.value});
       const update=()=>{
-        ms.textContent=time.value+' ms';amountLine.hidden=!type.selectedIndex;
+        exitMs.textContent=exitTime.value+' ms';ms.textContent=time.value+' ms';amountLine.hidden=!type.selectedIndex;
         units.textContent=amount.value+(type.selectedIndex===2?'%':' px');
       };
-      const run=()=>play(demo,values());
-      for(const n of [type,time,amount]){n.oninput=update;n.onchange=()=>{update();run()}}
+      let timer;
+      const run=()=>{
+        window.clearTimeout(timer);
+        if(opening.checked||nested.checked)play(demo,values(),!opening.checked);
+        if(closing.checked)timer=window.setTimeout(()=>{
+          if(!demo.isConnected||modal.hidden||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+          play(demo,{...values(),ms:+exitTime.value},false,true);
+        },+time.value+350);
+      };
+      for(const n of [type,time,amount,exitTime,opening,closing,nested]){n.oninput=update;n.onchange=()=>{update();run()}}
       update();
       el(card,'p','',matchMedia('(prefers-reduced-motion: reduce)').matches?'Reduced motion is on. Animations are paused.':'Applies to supported context menus and the Zen application menu.');
       const bar=el(card,'footer');button(bar,'Replay',run);el(bar,'span','space');
       button(bar,'Cancel',hideCard);button(bar,'Save',()=>{
-        hideCard();edit({animate:on.checked,motionStyle:type.selectedIndex,motionTime:+time.value,motionAmount:+amount.value});
+        hideCard();edit({animate:on.checked,animateOpen:opening.checked,animateClose:closing.checked,animateSub:nested.checked,motionExit:+exitTime.value,motionStyle:type.selectedIndex,motionTime:+time.value,motionAmount:+amount.value});
       },null,'primary');
       on.focus();run();
     }
     function quickDialog(){
       cardStart('Tabs · Quick row');
-      el(card,'p','','Choose up to six commands in the order you want them. Click again to remove one. Hidden commands and commands inside parents stay out of the row.');
-      const example=el(card,'div','quickSample'),list=el(card,'div','quickList');
+      el(card,'p','','Choose up to six commands. Drag the icons to reorder, or select one and use the arrows.');
+      const heightLine=el(card,'label','motionLine');el(heightLine,'span','','Row height');
+      const height=el(heightLine,'input','quickHeight'),readout=el(heightLine,'output');
+      height.type='range';height.min=28;height.max=60;height.value=quickHeight();
+      const example=el(card,'div','quickSample quickEditor');
+      const controls=el(card,'div','quickControls');
+      let selected=quickKeys()[0],dragKey=null;
+      const prev=button(controls,'←',()=>moveKey(selected,keys.indexOf(selected)-1),null,'quickLeft');
+      const caption=el(controls,'span');
+      const next=button(controls,'→',()=>moveKey(selected,keys.indexOf(selected)+1),null,'quickRight');
+      const remove=button(controls,'Remove',()=>toggle(selected));
+      prev.setAttribute('aria-label','Move left');next.setAttribute('aria-label','Move right');
+      const list=el(card,'div','quickList');
+      function resize(){
+        readout.textContent=height.value+' px';
+        example.style.height=height.value+'px';
+      }
+      height.oninput=resize;resize();
+      function moveKey(k,to){
+        const from=keys.indexOf(k);
+        if(from<0||to<0||to>=keys.length||from===to)return;
+        keys.splice(from,1);keys.splice(to,0,k);selected=k;draw();
+      }
+
+
       const keys=quickKeys(),byKey=new Map(ungrouped.map(a=>[a.key,a]));
       const choices=data.filter(a=>!a.divider&&!a.parent&&!isOff(a)&&a.ids.some(k=>{
         const node=document.getElementById(k);
@@ -3590,11 +3673,24 @@ footer{gap:12px}
       }));
       const buttons=[];
       function draw(){
+        if(!keys.includes(selected))selected=keys[0];
+        const index=keys.indexOf(selected);
+        prev.disabled=index<=0;next.disabled=index<0||index===keys.length-1;remove.disabled=index<0;
+        caption.textContent=byKey.get(selected)?.label||'Select a command';
         example.replaceChildren();
         if(!keys.length)el(example,'span','','Quick row off');
         keys.forEach((k,i)=>{
-          const a=byKey.get(k),b=button(example,'',()=>toggle(k),a?glyph(a):'close');
-          b.title='Remove '+(a?.label||k);b.setAttribute('aria-label',b.title);
+          const a=byKey.get(k),b=button(example,'',()=>{selected=k;draw();example.children[i].focus()},a?glyph(a):'close');
+          b.classList.toggle('active',selected===k);b.draggable=true;
+          b.ondragstart=e=>{dragKey=k;e.dataTransfer.setData('text/plain',k);e.dataTransfer.effectAllowed='move'};
+          b.ondragover=e=>{if(dragKey){e.preventDefault();b.classList.add('over')}};
+          b.ondragleave=()=>b.classList.remove('over');
+          b.ondragend=()=>{dragKey=null;b.classList.remove('over')};
+          b.ondrop=e=>{e.preventDefault();b.classList.remove('over');moveKey(dragKey,i);dragKey=null};
+          b.onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){
+            e.preventDefault();moveKey(k,i+(e.key==='ArrowLeft'?-1:1));example.querySelector('.active')?.focus();
+          }};
+          b.title=a?.label||k;b.setAttribute('aria-label',b.title);
           if(!choices.includes(a))b.style.opacity='.45';
         });
         for(const [b,k,out] of buttons){
@@ -3604,7 +3700,7 @@ footer{gap:12px}
         }
       }
       function toggle(k){
-        if(keys.includes(k))keys.splice(keys.indexOf(k),1);else if(keys.length<6)keys.push(k);
+        if(keys.includes(k))keys.splice(keys.indexOf(k),1);else if(keys.length<6){keys.push(k);selected=k}
         draw();
       }
       for(const a of choices){
@@ -3613,7 +3709,7 @@ footer{gap:12px}
       }
       draw();
       const bar=el(card,'footer');button(bar,'Clear',()=>{keys.length=0;draw()});el(bar,'span','space');
-      button(bar,'Cancel',hideCard);button(bar,'Save',()=>{hideCard();edit({quickRow:keys.join(',')||null});load()},null,'primary');
+      button(bar,'Cancel',hideCard);button(bar,'Save',()=>{hideCard();edit({quickHeight:+height.value,quickRow:keys.join(',')||null});load()},null,'primary');
       list.querySelector('button')?.focus();
     }
 
@@ -3630,7 +3726,7 @@ footer{gap:12px}
       });
     }
     const localDate=date=>date.toLocaleString(undefined,{year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'});
-    const allowedSetting=k=>/^(?:quickRow|animate|motionStyle|motionTime|motionAmount|enabled|clean|sort|icons|shortcut|lines|iconSize|iconWeight|(?:lines|hide|divider|order|parents|glyph|parent)\.[\w.:-]+)$/.test(k);
+    const allowedSetting=k=>/^(?:quickRow|quickHeight|animate|animateOpen|animateSub|animateClose|motionExit|motionStyle|motionTime|motionAmount|enabled|clean|sort|icons|shortcut|lines|iconSize|iconWeight|(?:lines|hide|divider|order|parents|glyph|parent)\.[\w.:-]+)$/.test(k);
     function snapshot(){
       const out=Object.create(null);
       for(const k of prefs.getChildList(''))if(allowedSetting(k)&&prefs.prefHasUserValue(k))out[k]=current(k);
@@ -3647,6 +3743,8 @@ footer{gap:12px}
           if(typeof val!=='string'||!Array.isArray(JSON.parse(val)))throw Error('Invalid layout');
         }else if(k==='quickRow'){
           if(typeof val!=='string'||val.split(',').length>6||val.split(',').some(key=>!items.some(a=>a.menu==='tabContextMenu'&&a.key===key)))throw Error('Invalid quick row');
+        }else if(k==='quickHeight'){
+          if(!Number.isInteger(val)||val<28||val>60)throw Error('Invalid row height');
         }else if(k.startsWith('motion')){
           if(!Number.isInteger(val)||val<0||val>500)throw Error('Invalid motion');
         }else if(k==='iconSize'||k==='iconWeight'){
@@ -3784,7 +3882,7 @@ footer{gap:12px}
       const linesOff=enabled&&(all.checked||here.checked);
       const quick=enabled&&id==='tabContextMenu'?quickKeys().map(k=>data.find(a=>a.key===k&&!isOff(a))).filter(Boolean):[];
       if(quick.length){
-        const strip=el(sample,'div','quickSample');
+        const strip=el(sample,'div','quickSample');strip.style.height=quickHeight()+'px';
         for(const a of quick){const col=el(strip,'div');icon(col,glyph(a));col.title=a.label}
       }
       let pending=false,shown=quick.length;
@@ -3811,7 +3909,7 @@ footer{gap:12px}
       }
       if(!shown)el(sample,'div','','All actions hidden');
       el(sample,'p','empty','Zen shows only the actions available in the current context.');
-      main.inert=true;overlay.hidden=false;dialog.scrollTop=0;back.focus();if(enabled&&flag("animate"))play(dialog,motion());
+      main.inert=true;overlay.hidden=false;dialog.scrollTop=0;back.focus();if(enabled&&flag("animate")&&flag("animateOpen",true))play(dialog,motion());
     }
     function historyStep(redo){
       const src=redo?future:past,dst=redo?past:future;
@@ -4000,7 +4098,8 @@ footer{gap:12px}
   window.addEventListener('keydown',keydown,true);
   prefs.addObserver('',refresh);refresh();
   function destroy(){
-    window.removeEventListener("popupshown",animatePopup);
+    for(const type of motionEvents)window.removeEventListener(type,animatePopup,true);
+    for(const n of closingMenus.keys())clearClose(n);
     disposed=true;launcher?.remove();filters.remove();
     window.removeEventListener('popupshowing',appPanel);
     window.removeEventListener('popupshown',appPanel);

@@ -1,16 +1,16 @@
-# Menu Studio for Zen · 1.6.0
+# Menu Studio for Zen · 1.7.0
 
 Open **… → Menu Studio** directly below Zen’s **Settings**, or press **Ctrl + Alt + Shift + M**. Changes save automatically and apply the next time you open a menu. Escape closes the picker or preview first, then the editor.
 
 ## Quick row for tabs
 
-Open **Tabs → Quick row** and select up to six commands in the order you want them to appear. The icons at the top show your selection. Click one to remove it, or choose **Clear** and **Save** to switch off the row. Use **Preview menu** to see the result.
+Open **Tabs → Quick row** and select up to six commands in the order you want them to appear. The icons at the top show your selection. Drag icons into position, or select one and use the left and right arrow buttons or keyboard arrows. Adjust **Row height** from 28 to 60 px (default 40 px). Choose **Remove** for one item, or choose **Clear** and **Save** to switch off the row. Use **Preview menu** to see the result.
 
 When you right-click a tab, available actions move into an icon row at the top. Hover for labels. The editor marks each selected action with its row number and retains its normal position for when you remove it from the row. Hidden commands and commands assigned to custom parents are skipped. Submenus and separators stay in the vertical list. The row uses Studio icons even when **Menu icons** is off.
 
 ## Menu animation
 
-Open **Animation**, enable **Animate menus when they open**, then choose Fade, Slide or Zoom. Adjust duration (60–500 ms), slide distance (1–16 px) or zoom amount (1–16%). Use **Replay** to test and **Save** to apply. This affects supported right-click menus and the Zen application menu. Animation starts off and respects reduced motion.
+Open **Animation** and turn on **Enable menu animations**. Toggle menu opening, context menu closing and submenu opening separately. Choose Fade, Slide or Zoom. Slide follows the side where a submenu opens. Adjust opening duration (60–500 ms), closing duration (60–400 ms), slide distance (1–16 px) or zoom amount (1–16%). Use **Replay** to preview and **Save** to apply. Zen’s application menu supports opening only. Zen can skip the closing effect during immediate dismissal. Animation starts off and respects reduced motion.
 
 ## Custom parent menus
 
