@@ -3,8 +3,8 @@
   "name": "Menu Studio",
   "description": "Group Zen context commands in custom parent menus, choose from 109 icons and arrange commands and separators.",
   "author": "techatoms7",
-  "version": "1.4.1",
-  "updatedAt": "2026-12-17T08:00:00Z",
+  "version": "1.4.2",
+  "updatedAt": "2026-12-17T08:10:00Z",
   "style": {
     "chrome": "chrome.css"
   },

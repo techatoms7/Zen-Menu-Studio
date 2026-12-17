@@ -2472,6 +2472,7 @@
   }
 
   // Stable IDs for named dividers and a native-position key for anonymous ones.
+  const dividerPref=(id,item)=>'divider.'+id+'.'+item.key;
   function layout(root,order,editor=false){
     const slots=[],entries=new Map();
     let anon=0,number=0;
@@ -2567,7 +2568,7 @@
         for(const id of item.ids)rules.push(selectors(item.menu)+' '+selectors(id));
       for(const id of roots)if(flag('lines')||flag('lines.'+id))
         rules.push(selectors(id)+' menuseparator');
-      rules.push('[data-ms-trim]');
+      rules.push('[data-ms-trim]','[data-ms-divider-hidden]');
     }
     sheet.textContent=rules.length?rules.join(',\n')+'{display:none!important}':'';
   }
@@ -2628,6 +2629,7 @@
     if(!state)return;
     active.delete(root);
     unmountParents(root,state);
+    for(const node of state.hiddenDividers||[])node.removeAttribute('data-ms-divider-hidden');
     for(const [node,value] of state.exposed||[])node.setAttribute('hidden',value);
     for(const n of state.trimmed)n.removeAttribute('data-ms-trim');
     for(const {anchor,node} of state.slots){
@@ -2646,7 +2648,18 @@
       active.set(root,state);
       const order=flag('sort',true)?saved(root.id):[];
       const grouped=parentsFor(root.id).length>0;
-      if(grouped)state.originalEntries=layout(root,[]).entries;
+      // Resolve separator identity before moving anything. Anonymous dividers
+      // are numbered in Zen's own sequence, never in the displayed order.
+      const hasHidden=prefs.getChildList('divider.'+root.id+'.').length>0;
+      if(grouped||hasHidden)state.originalEntries=layout(root,[]).entries;
+      if(hasHidden){
+        state.hiddenDividers=[];
+        for(const [node,item] of state.originalEntries){
+          if(!item.divider||!flag(dividerPref(root.id,item)))continue;
+          node.setAttribute('data-ms-divider-hidden','');
+          state.hiddenDividers.push(node);
+        }
+      }
       if(order.length)state.slots=arrange(root,order);
       if(grouped)mountParents(root,state);
     }
@@ -2838,7 +2851,12 @@ footer{gap:12px}
     const heading=el(title,'h1'),count=el(title,'span'),actions=el(title,'div','actions');
     button(actions,'Reset order',()=>{edit({['order.'+id]:null});load()},'history');
     button(actions,'Show all',()=>{
-      edit(Object.fromEntries([...data,...ungrouped].filter(a=>!a.divider&&flag(a.key)).map(a=>[a.key,false])));
+      const resets={};
+      for(const a of [...data,...ungrouped]){
+        const key=a.divider?dividerPref(id,a):a.key;
+        if(flag(key))resets[key]=a.divider?null:false;
+      }
+      edit(resets);
       render();
     },'check');
     const grid=el(section,'div','grid');
@@ -2882,7 +2900,11 @@ footer{gap:12px}
       .row{user-select:none;cursor:pointer}
       .row.picked,.row.picked:hover{background:var(--tint);color:var(--legible,var(--strong))}
       .row.under{box-shadow:inset 0 -2px var(--accent)}
-      .row.separator{height:14px;cursor:grab}
+      .row.separator{height:16px;cursor:grab}
+      .row.separator input[type=checkbox]{width:13px;height:13px;margin:0 1px;accent-color:var(--accent);opacity:.78}
+      .row.separator:hover input[type=checkbox]{opacity:1}
+      .row.separator input[type=checkbox]:disabled{opacity:.35;cursor:default}
+      .row.separator.muted .rule{opacity:.65}
       .separator .grip{height:10px}
       .rule{height:1px;flex:1;background:color-mix(in srgb,var(--muted) 43%,transparent)}
       .muted .rule{background:none;border-top:1px dashed var(--muted)}
@@ -2907,7 +2929,7 @@ footer{gap:12px}
       .title h1{white-space:nowrap}
       @media(min-width:761px) and (max-height:820px){
         .row{height:clamp(20px,calc((100dvh - 295px) / 22),24px)}
-        .row.separator{height:12px}
+        .row.separator{height:15px}
       }
       @media(max-width:760px){.adjust{min-width:166px;display:flex;align-items:center}.adjust input{width:80px}.rail .adjust button{width:auto}.title{padding:6px 10px}.hint{padding-inline:10px}.rail .examples{display:none}}
     `);
@@ -3183,7 +3205,10 @@ footer{gap:12px}
       const linesOff=enabled&&(all.checked||here.checked);
       let pending=false,shown=0;
       for(const a of data){
-        if(a.divider){pending=true;continue}
+        if(a.divider){
+          if(!enabled||!flag(dividerPref(id,a)))pending=true;
+          continue;
+        }
         if(a.parent&&!a.children.some(n=>!n.divider&&(!enabled||!flag(n.key))))continue;
         if(enabled&&flag(a.key))continue;
         if(shown&&pending&&!linesOff)el(sample,'hr');
@@ -3193,7 +3218,7 @@ footer{gap:12px}
           icon(el(details,'summary','',a.label),glyph(a));
           let line=false,has=false;
           for(const child of a.children){
-            if(child.divider){line=true;continue}
+            if(child.divider){if(!enabled||!flag(dividerPref(id,child)))line=true;continue}
             if(enabled&&flag(child.key))continue;
             if(line&&has&&!linesOff)el(details,'hr');
             line=false;has=true;icon(el(details,'div','',child.label),glyph(child));
@@ -3306,8 +3331,20 @@ footer{gap:12px}
           if(!row.draggable)grip.style.visibility='hidden';
           if(a.divider){
             row.classList.add('separator');
-            row.classList.toggle('muted',all.checked||here.checked);
+            const key=dividerPref(id,a);
+            const overridden=all.checked||here.checked;
             el(row,'div','rule');
+            const toggle=el(row,'input');
+            toggle.type='checkbox';
+            toggle.checked=!flag(key);
+            toggle.disabled=overridden;
+            toggle.setAttribute('aria-label','Show '+a.label);
+            toggle.title=overridden?'Turn off Hide all separators and Hide in this menu to change this setting':'Show '+a.label;
+            row.classList.toggle('muted',overridden||!toggle.checked);
+            toggle.onchange=()=>{
+              edit({[key]:toggle.checked?null:true});
+              row.classList.toggle('muted',!toggle.checked);
+            };
           }else{
             const change=button(row,'',e=>{e.stopPropagation();openPicker(a)},glyph(a),'iconFocus');
             change.title='Change icon for '+a.label;change.setAttribute('aria-label',change.title);

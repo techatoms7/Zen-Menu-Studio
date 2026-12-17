@@ -1,4 +1,4 @@
-# Menu Studio for Zen · 1.4.1
+# Menu Studio for Zen · 1.4.2
 
 Open **… → Menu Studio** directly below Zen’s **Settings**, or press **Ctrl + Alt + Shift + M**. Changes save automatically and apply the next time you open a menu. Escape closes the picker or preview first, then the editor.
 
@@ -28,9 +28,11 @@ Choose a menu in the sidebar. Follow the numbers down the left column, then the 
 
 A selection moves as one block in its existing order. **Clear** clears the selection. The editor keeps up to 80 undo steps in the current window, including changes to visibility, icons and order. History lasts until the window closes or the mod reloads. Text editing shortcuts work normally inside an active search.
 
-**Reset order** restores the native layout for the current menu. **Show all** clears its command filters. Turning off **Custom order** pauses reordering without deleting the saved sequence. Turning off **Enabled** pauses menu customizations.
+**Reset order** restores the native layout for the current menu. **Show all** clears its individual command and separator filters. Turning off **Custom order** pauses reordering without deleting the saved sequence. Turning off **Enabled** pauses menu customizations.
 
 ## Separators and previews
+
+Uncheck the box at the right end of a separator to hide only that line. Hidden lines stay dashed in the editor. Check a line to restore it, or use Undo. These choices are saved separately for each menu and follow the divider when you move it. The two hide-all options temporarily override individual checkboxes without erasing your choices. The parent picker still shows only non-interactive lines.
 
 Drag existing separators just like commands. **Hide all separators** and **Hide in this menu** keep dividers editable as dashed lines. Automatic cleanup normally suppresses leading, trailing and repeated separators. Previously saved orders keep their divider slots until you edit the layout.
 
