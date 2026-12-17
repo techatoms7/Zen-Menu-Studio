@@ -12,6 +12,13 @@
   },
   {
     "type": "checkbox",
+    "label": "Use Menu Studio icons in context menus",
+    "property": "zenmenustudio.icons",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
     "label": "Use saved menu order",
     "property": "zenmenustudio.sort",
     "defaultValue": true,

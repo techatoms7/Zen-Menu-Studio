@@ -2,7 +2,11 @@
 
 Press **Ctrl + Alt + Shift + M** in a browser window to customize your right-click menus. Search for an action, uncheck it to hide it, or use Alt + Up / Down to move it. Clear the search to drag rows into place. Changes save automatically and apply the next time you open the menu.
 
-## Compact editor · 1.1.1
+## Context menu icons
+
+Turn on **Menu icons** at the bottom of the editor or **Use Menu Studio icons in context menus** in Sine settings. The option starts off. It uses the same local Zen icons as the editor for supported commands and submenus. Native checkmarks, radio buttons, the page navigation strip and third-party commands are left alone. Turn it off to restore the original styling.
+
+## Compact editor · 1.2.0
 
 Choose a menu in the sidebar. Follow the numbered rows down the left column and continue at the top of the right column. The editor switches to one column in narrow windows. The active Zen theme supplies the accent, and the icons come from Zen’s built-in icon library.
 

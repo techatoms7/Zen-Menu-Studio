@@ -2128,7 +2128,50 @@
   const roots=Object.keys(menus);
   const selectors=id=>'#'+CSS.escape(id);
   const active=new Map();
+  // Use Zen's existing image slots so menu labels, shortcuts, arrows and
+  // pointer targets keep their native behavior. No mutation of menu nodes.
+  const iconSheet=html('style');
+  document.documentElement.append(iconSheet);
+  let iconRules='';
+  function buildIconRules(){
+    const groups=new Map();
+    for(const item of items){
+      if(!/^[a-z0-9-]+$/.test(item.icon))continue;
+      if(!groups.has(item.icon))groups.set(item.icon,[]);
+      for(const id of item.ids){
+        groups.get(item.icon).push(selectors(item.menu)+' '+selectors(id));
+      }
+    }
+    const rules=[];
+    for(const [name,targets] of groups){
+      // Keep native state indicators and the horizontal page navigation strip.
+      rules.push(`:is(menu,menuitem):is(${targets.join(',')}):not([type="checkbox"],[type="radio"],[checked],menugroup > *)
+        > .menu-icon {
+          display:block !important;
+          visibility:inherit !important;
+          content:url("chrome://browser/skin/zen-icons/${name}.svg") !important;
+          -moz-context-properties:fill,fill-opacity,stroke,stroke-opacity;
+          fill:currentColor !important;
+          stroke:currentColor;
+          fill-opacity:1;
+          width:16px !important;
+          height:16px !important;
+          flex:none;
+          margin-block:0 !important;
+          margin-inline-end:8px !important;
+        }`);
+    }
+    return rules.join('\n');
+  }
+  function refreshIcons(){
+    const show=flag('enabled',true)&&flag('icons');
+    if(show&&!iconRules)iconRules=buildIconRules();
+    if(iconSheet.textContent!==(show?iconRules:''))iconSheet.textContent=show?iconRules:'';
+  }
+
+
   function refresh(){
+    refreshIcons();
     const rules=[];
     if(flag('enabled',true)){
       for(const item of items)if(flag(item.key))
@@ -2340,6 +2383,13 @@ footer{gap:12px}
       .position{font-size:11px;width:19px;text-align:right;color:var(--muted);font-variant-numeric:tabular-nums;flex:none}
       @media(max-height:800px){.row.divider{margin-top:5px}}
     `);
+    add(shadow,'style',`
+      @media(min-width:761px) and (max-width:980px){
+        footer{padding:4px 10px;gap:5px 12px;font-size:11.5px}
+        footer .space{display:none}
+        main{grid-template-rows:52px minmax(0,1fr) minmax(50px,auto)}
+      }
+    `);
     const icon=(p,name)=>{
       const i=el(p,'i');
       i.style.backgroundImage='url("chrome://browser/skin/zen-icons/'+name+'.svg")';
@@ -2395,6 +2445,8 @@ footer{gap:12px}
     here.onchange=()=>prefs.setBoolPref('lines.'+id,here.checked);
     all.addEventListener('change',()=>here.disabled=all.checked);
     el(footer,'div','space');
+    const iconToggle=check(footer,'Menu icons','icons');
+    iconToggle.parentElement.title='Use Studio icons in Zen context menus';
     const custom=check(footer,'Custom order','sort',true);
     const enabledBox=check(footer,'Enabled','enabled',true);
     for(const b of [custom,enabledBox])b.addEventListener('change',()=>{readLayout();render()});
@@ -2549,7 +2601,7 @@ footer{gap:12px}
     for(const type of events)window.removeEventListener(type,popup);
     window.removeEventListener('keydown',keydown,true);
     window.removeEventListener('unload',destroy);
-    prefs.removeObserver('',refresh);sheet.remove();delete window.MenuStudio;
+    prefs.removeObserver('',refresh);sheet.remove();iconSheet.remove();delete window.MenuStudio;
   }
   window.MenuStudio={open,close,destroy};
   window.addEventListener('unload',destroy,{once:true});

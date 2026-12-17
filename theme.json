@@ -3,8 +3,8 @@
   "name": "Menu Studio",
   "description": "Customize context menus in a compact, theme-aware editor with Zen icons, separator controls and a live preview. Press Ctrl + Alt + Shift + M.",
   "author": "techatoms7",
-  "version": "1.1.1",
-  "updatedAt": "2026-12-17T06:25:00Z",
+  "version": "1.2.0",
+  "updatedAt": "2026-12-17T06:35:00Z",
   "style": {
     "chrome": "chrome.css"
   },
