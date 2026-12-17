@@ -8,7 +8,7 @@
     "contentAreaContextMenu": "Web content",
     "zenFolderActions": "Folders",
     "zenWorkspaceMoreActions": "Workspaces",
-    "toolbar-context-menu": "Toolbar",
+    "toolbar-context-menu": "Sidebar & Toolbar",
     "placesContext": "Bookmarks and history",
     "downloadsContextMenu": "Downloads",
     "unified-extensions-context-menu": "Extensions",
@@ -106,6 +106,14 @@
             "context_selectAllTabs"
           ],
           "icon": "check"
+        },
+        {
+          "key": "hide.groupSelected",
+          "label": "Group selected tabs",
+          "ids": [
+            "groupSelected"
+          ],
+          "icon": "folder"
         }
       ]
     },
@@ -143,7 +151,7 @@
           "ids": [
             "context_zen-edit-tab-icon"
           ],
-          "icon": "paintbrush"
+          "icon": "palette"
         },
         {
           "key": "hide.context_zen-edit-pinned-page",
@@ -296,8 +304,16 @@
       "name": "Tabs · sharing and tools",
       "items": [
         {
+          "key": "hide.shareParent",
+          "label": "Share submenu",
+          "ids": [
+            "shareParent"
+          ],
+          "icon": "share"
+        },
+        {
           "key": "hide.context_shareSelectedTabs",
-          "label": "Share tabs",
+          "label": "Share selected tabs",
           "ids": [
             "context_shareSelectedTabs"
           ],
@@ -501,7 +517,7 @@
           "ids": [
             "context_zenFolderChangeIcon"
           ],
-          "icon": "paintbrush"
+          "icon": "palette"
         },
         {
           "key": "hide.context_zenFolderUnloadAll",
@@ -579,7 +595,7 @@
           "ids": [
             "context_zenEditWorkspaceIcon"
           ],
-          "icon": "paintbrush"
+          "icon": "palette"
         },
         {
           "key": "hide.context_zenChangeWorkspaceTheme",
@@ -1573,8 +1589,56 @@
       "name": "Toolbar · layout",
       "items": [
         {
+          "key": "hide.zen-context-menu-compact-mode-toggle",
+          "label": "Enable compact mode",
+          "ids": [
+            "zen-context-menu-compact-mode-toggle"
+          ],
+          "icon": "arrows-collapse"
+        },
+        {
+          "key": "hide.zen-context-menu-new-folder-toolbar",
+          "label": "New folder",
+          "ids": [
+            "zen-context-menu-new-folder-toolbar"
+          ],
+          "icon": "folder"
+        },
+        {
+          "key": "hide.zen-panel-ui-live-folder-create",
+          "label": "Live folder",
+          "ids": [
+            "zen-panel-ui-live-folder-create"
+          ],
+          "icon": "bookmark-star-on-tray"
+        },
+        {
+          "key": "hide.zenToolbarThemePicker",
+          "label": "Change theme",
+          "ids": [
+            "zenToolbarThemePicker"
+          ],
+          "icon": "palette"
+        },
+        {
+          "key": "hide.zen-toolbar-context-set-profile",
+          "label": "Set profile",
+          "ids": [
+            "zen-toolbar-context-set-profile"
+          ],
+          "icon": "container-tab"
+        },
+        {
+          "key": "hide.zen-toolbar-context-tabs-right",
+          "label": "Tabs on the right",
+          "ids": [
+            "zen-toolbar-context-tabs-right"
+          ],
+          "icon": "sidebar-right"
+        },
+        {
           "key": "hide.zen-context-menu-compact-mode",
-          "label": "Compact mode",
+          "label": "Compact mode submenu",
           "ids": [
             "zen-context-menu-compact-mode"
           ],
@@ -1667,6 +1731,14 @@
             "toolbar-context-full-screen-exit"
           ],
           "icon": "fullscreen"
+        },
+        {
+          "key": "hide.toggle_toolbar-menubar",
+          "label": "Menu bar",
+          "ids": [
+            "toggle_toolbar-menubar"
+          ],
+          "icon": "menu"
         }
       ]
     },
@@ -2126,26 +2198,143 @@
   const fixed=new Set(['context-back','context-forward','context-reload','context-stop','context-bookmarkpage','context_zen-replace-pinned-url-with-current','context_zen-edit-pinned-url']);
   const byId=new Map(items.flatMap(i=>i.ids.map(id=>[id,i])));
   const roots=Object.keys(menus);
-  const selectors=id=>'#'+CSS.escape(id);
+  const groupSelector=':is([label^="Group Selected Tab" i],[data-l10n-id*="group-selected-tab"],[id*="groupSelectedTab" i],[id*="group-selected-tab" i])';
+  const selectors=id=>id==='groupSelected'?'> '+groupSelector:id==='shareParent'?'> menu.share-tab-url-item':'#'+CSS.escape(id);
   const active=new Map();
+  // The application panel is created lazily. Recheck after other menu listeners run.
+  let launcher=null,disposed=false;
+  function placeLauncher(){
+    if(disposed)return;
+    const settings=document.getElementById('appMenu-settings-button');
+    if(!settings)return;
+    if(!launcher){
+      launcher=document.createXULElement('toolbarbutton');
+      launcher.id='zen-menu-studio-launcher';
+      launcher.className='subviewbutton';
+      launcher.setAttribute('label','Menu Studio');
+      launcher.setAttribute('tooltiptext','Menu Studio (Ctrl + Alt + Shift + M)');
+      launcher.style.listStyleImage='url("chrome://browser/skin/zen-icons/sliders.svg")';
+      launcher.addEventListener('command',()=>{
+        window.PanelUI?.hide();
+        window.requestAnimationFrame(()=>{if(!disposed)open()});
+      });
+    }
+    if(settings.nextElementSibling!==launcher)settings.after(launcher);
+  }
+  function appPanel(e){
+    if(e.target.id!=='appMenu-popup')return;
+    placeLauncher();
+    window.queueMicrotask(placeLauncher);
+  }
+  window.addEventListener('popupshowing',appPanel);
+  window.addEventListener('popupshown',appPanel);
+  placeLauncher();
+
+  // Scale alpha at antialiased edges, preserving the fill of Zen's original SVGs.
+  const iconSize=()=>Math.min(24,Math.max(12,prefs.getIntPref('iconSize',16)));
+  const iconWeight=()=>Math.min(3,Math.max(0,prefs.getIntPref('iconWeight',1)));
+  function filterDefs(parent){
+    const make=(tag,attrs,node)=>{
+      const n=document.createElementNS('http://www.w3.org/2000/svg',tag);
+      for(const [key,val] of Object.entries(attrs))n.setAttribute(key,val);
+      node.append(n);return n;
+    };
+    const svg=make('svg',{width:0,height:0,style:'position:absolute;pointer-events:none','aria-hidden':true},parent);
+    const defs=make('defs',{},svg);
+    for(const [level,power] of [[0,2.6],[2,0.58],[3,0.32]]){
+      const f=make('filter',{id:'ms-weight-'+level,'color-interpolation-filters':'sRGB'},defs);
+      make('feGaussianBlur',{stdDeviation:level===3?0.45:0.3},f);
+      const transfer=make('feComponentTransfer',{},f);
+      make('feFuncA',{type:'gamma',amplitude:level===3?1.35:1.15,exponent:power,offset:level===3?-0.18:-0.08},transfer);
+    }
+    return svg;
+  }
+  const filters=filterDefs(document.documentElement);
+  const weightFilter=()=>iconWeight()===1?'none':'url("#ms-weight-'+iconWeight()+'")';
+
+  // Keep a bounded session history of explicit edits, including bulk actions.
+  const past=[],future=[];
+  function current(k){
+    if(!prefs.prefHasUserValue(k))return null;
+    if(k.startsWith('order.')||k.startsWith('glyph.'))return prefs.getStringPref(k);
+    if(k==='iconSize'||k==='iconWeight')return prefs.getIntPref(k);
+    return prefs.getBoolPref(k);
+  }
+  function write(k,v){
+    if(v===null){if(prefs.prefHasUserValue(k))prefs.clearUserPref(k)}
+    else if(typeof v==='boolean')prefs.setBoolPref(k,v);
+    else if(typeof v==='number')prefs.setIntPref(k,v);
+    else prefs.setStringPref(k,v);
+  }
+  function commit(menu,values){
+    const changes=Object.entries(values).map(([key,next])=>({key,next,old:current(key)})).filter(c=>c.old!==c.next);
+    if(!changes.length)return;
+    for(const c of changes)write(c.key,c.next);
+    past.push({menu,changes});if(past.length>80)past.shift();
+    future.length=0;
+    panel?.sync?.();
+  }
+
+  // Stable IDs for named dividers and a native-position key for anonymous ones.
+  function layout(root,order,editor=false){
+    const slots=[],entries=new Map();
+    let anon=0,number=0;
+    const children=Array.from(root?.children||[]);
+    // SharingUtils creates this id-less submenu only when the tab popup opens.
+    // Reserve the default slot in the editor without modifying the live menu.
+    if(editor&&root?.id==='tabContextMenu'&&!children.some(n=>n.matches('menu.share-tab-url-item'))){
+      const anchor=window.TabContextMenu?._altTabContextMenu?'context_shareSelectedTabs':'context_moveTabOptions';
+      const index=children.findIndex(n=>n.id===anchor);
+      if(index>=0)children.splice(index+1,0,{id:'shareParent'});
+    }
+    for(const n of children){
+      let a=byId.get(n.id);
+      if(!a&&root.id==='tabContextMenu'&&n.matches?.(groupSelector))a=byId.get('groupSelected');
+      if(root.id==='tabContextMenu'&&n.matches?.('menu.share-tab-url-item'))a=byId.get('shareParent');
+      if(n.localName==='menuseparator'){
+        const key='sep.'+(n.id?'id.'+n.id:'anon.'+(++anon));
+        a={key,divider:true,label:'Separator '+(++number),group:'Separators',ids:[]};
+      }else if(a?.menu!==root.id)continue;
+      entries.set(n,a);slots.push(n);
+    }
+    // Old orders did not store separators. Keep their original slots until edited.
+    const hasLines=order.some(k=>k.startsWith('sep.'));
+    const nodes=hasLines?slots:slots.filter(n=>!entries.get(n).divider);
+    const sorted=ranked(nodes,order,n=>entries.get(n).key);
+    const next=new Map(nodes.map((n,i)=>[n,sorted[i]]));
+    return {entries,nodes,sorted,sequence:slots.map(n=>entries.get(next.get(n)||n))};
+  }
+
+
   // Use Zen's existing image slots so menu labels, shortcuts, arrows and
   // pointer targets keep their native behavior. No mutation of menu nodes.
   const iconSheet=html('style');
   document.documentElement.append(iconSheet);
-  let iconRules='';
+  function glyph(item){
+    const override=prefs.getStringPref('glyph.'+item.key,'');
+    return /^[a-z0-9-]+$/.test(override)?override:item.icon;
+  }
+  let iconRules='',iconState='';
   function buildIconRules(){
     const groups=new Map();
     for(const item of items){
-      if(!/^[a-z0-9-]+$/.test(item.icon))continue;
-      if(!groups.has(item.icon))groups.set(item.icon,[]);
+      const name=glyph(item);
+      if(!groups.has(name))groups.set(name,[]);
       for(const id of item.ids){
-        groups.get(item.icon).push(selectors(item.menu)+' '+selectors(id));
+        groups.get(name).push(selectors(item.menu)+' '+selectors(id));
       }
     }
+    // Alternate labels used by tab-group integrations and Zen builds.
+    const fallback=(key,selector)=>{
+      const name=glyph(items.find(a=>a.key===key));
+      groups.get(name)?.push(selector);
+    };
+    fallback('hide.context_zen-edit-tab-icon','#tabContextMenu > [label^="Change Icon" i]');
+    fallback('hide.groupSelected','#tabContextMenu [label^="Group Selected Tab" i]');
     const rules=[];
     for(const [name,targets] of groups){
       // Keep native state indicators and the horizontal page navigation strip.
-      rules.push(`:is(menu,menuitem):is(${targets.join(',')}):not([type="checkbox"],[type="radio"],[checked],menugroup > *)
+      rules.push(`:is(menu,menuitem):is(${targets.join(',')}):not([type="radio"],[checked="true"],[checked=""],menugroup > *)
         > .menu-icon {
           display:block !important;
           visibility:inherit !important;
@@ -2154,8 +2343,9 @@
           fill:currentColor !important;
           stroke:currentColor;
           fill-opacity:1;
-          width:16px !important;
-          height:16px !important;
+          width:${iconSize()}px !important;
+          height:${iconSize()}px !important;
+          filter:${weightFilter()} !important;
           flex:none;
           margin-block:0 !important;
           margin-inline-end:8px !important;
@@ -2165,12 +2355,14 @@
   }
   function refreshIcons(){
     const show=flag('enabled',true)&&flag('icons');
-    if(show&&!iconRules)iconRules=buildIconRules();
-    if(iconSheet.textContent!==(show?iconRules:''))iconSheet.textContent=show?iconRules:'';
+    const state=show?iconSize()+'-'+iconWeight():'off';
+    if(state===iconState)return;
+    iconState=state;
+    iconRules=show?buildIconRules():'';
+    iconSheet.textContent=iconRules;
   }
-
-
-  function refresh(){
+  function refresh(subject,topic,key){
+    if(key?.includes("glyph."))iconState="";
     refreshIcons();
     const rules=[];
     if(flag('enabled',true)){
@@ -2193,10 +2385,18 @@
     const rank=new Map(order.map((x,i)=>[x,i]));
     return list.slice().sort((a,b)=>(rank.get(key(a))??Infinity)-(rank.get(key(b))??Infinity));
   }
-  // Keep unrecognized commands and native separators in their own slots.
+  // Custom layouts include native separators. Unmanaged entries retain their slots.
   function arrange(root,order){
-    const nodes=Array.from(root.children).filter(n=>byId.get(n.id)?.menu===root.id);
-    const sorted=ranked(nodes,order,n=>byId.get(n.id).key);
+    const {entries,nodes,sorted}=layout(root,order);
+    // A user-positioned divider can otherwise stay hidden with its former command.
+    const exposed=[];
+    for(const node of nodes){
+      const item=entries.get(node);
+      if(item.divider&&order.includes('show.'+item.key)&&node.hasAttribute('hidden')){
+        exposed.push([node,node.getAttribute('hidden')]);node.removeAttribute('hidden');
+      }
+    }
+    active.get(root).exposed=exposed;
     const slots=[];
     nodes.forEach((node,i)=>{
       if(node===sorted[i])return;
@@ -2230,6 +2430,7 @@
     const state=active.get(root);
     if(!state)return;
     active.delete(root);
+    for(const [node,value] of state.exposed||[])node.setAttribute('hidden',value);
     for(const n of state.trimmed)n.removeAttribute('data-ms-trim');
     for(const {anchor,node} of state.slots){
       if(anchor.parentNode===root&&node.parentNode===root)root.insertBefore(node,anchor);
@@ -2405,7 +2606,7 @@ footer{gap:12px}
     const check=(parent,text,key,def=false)=>{
       const l=el(parent,'label','',text),b=el(l,'input');
       l.prepend(b);b.type='checkbox';b.checked=flag(key,def);
-      b.onchange=()=>prefs.setBoolPref(key,b.checked);
+      b.onchange=()=>edit({[key]:b.checked});
       return b;
     };
 
@@ -2433,23 +2634,23 @@ footer{gap:12px}
     const exit=button(header,'',close,'close');exit.setAttribute('aria-label','Close Menu Studio');exit.title='Close (Esc)';
     const rail=el(main,'nav','rail'),section=el(main,'section'),title=el(section,'div','title');
     const heading=el(title,'h1'),count=el(title,'span'),actions=el(title,'div','actions');
-    button(actions,'Reset order',()=>{prefs.clearUserPref('order.'+id);load()},'history');
+    button(actions,'Reset order',()=>{edit({['order.'+id]:null});load()},'history');
     button(actions,'Show all',()=>{
-      for(const a of data)if(flag(a.key))prefs.setBoolPref(a.key,false);
+      edit(Object.fromEntries(data.filter(a=>!a.divider&&flag(a.key)).map(a=>[a.key,false])));
       render();
     },'check');
     const grid=el(section,'div','grid');
     const footer=el(main,'footer');
     const all=check(footer,'Hide all separators','lines');
     const here=check(footer,'Hide in this menu','lines.'+roots[0]);
-    here.onchange=()=>prefs.setBoolPref('lines.'+id,here.checked);
+    here.onchange=()=>edit({['lines.'+id]:here.checked});
     all.addEventListener('change',()=>here.disabled=all.checked);
     el(footer,'div','space');
     const iconToggle=check(footer,'Menu icons','icons');
     iconToggle.parentElement.title='Use Studio icons in Zen context menus';
     const custom=check(footer,'Custom order','sort',true);
     const enabledBox=check(footer,'Enabled','enabled',true);
-    for(const b of [custom,enabledBox])b.addEventListener('change',()=>{readLayout();render()});
+    for(const b of [custom,enabledBox])b.addEventListener('change',load);
     const overlay=el(shadow,'div','overlay');
     overlay.hidden=true;
     const dialog=el(overlay,'div','preview');
@@ -2463,7 +2664,7 @@ footer{gap:12px}
     };
     overlay.onclick=e=>{if(e.target===overlay)panel.dismiss()};
     host.addEventListener('click',e=>{if(e.composedPath()[0]===host)close()});
-    const names=['Tabs','Web content','Folders','Workspaces','Toolbar','Bookmarks','Downloads','Extensions','Move tab','Close tabs'];
+    const names=['Tabs','Web content','Folders','Workspaces','Sidebar & Toolbar','Bookmarks','Downloads','Extensions','Move tab','Close tabs'];
     const glyphs=['tab','network','folder','sidebars-right','sliders','bookmark','downloads','extension','move-cursor','close'];
     let id=roots[0],data=[],drag=null;
     const nav=roots.map((key,i)=>{
@@ -2472,44 +2673,134 @@ footer{gap:12px}
       b.title=menus[key];el(b,'small','',items.filter(a=>a.menu===key).length);
       return b;
     });
-    const breaks=new Set();
-    const canSort=()=>flag('enabled',true)&&flag('sort',true);
-
-    // Read Zen's direct children once for both views. A single checkbox can
-    // represent multiple native variants, such as Reload and Reload selected.
-    function readLayout(){
-      const root=document.getElementById(id);
-      const children=Array.from(root?.children||[]);
-      const slots=children.filter(n=>byId.get(n.id)?.menu===id);
-      const order=canSort()?saved(id):[];
-      const sorted=ranked(slots,order,n=>byId.get(n.id).key);
-      const seen=new Set(),native=[];
-      breaks.clear();
-      let cursor=0,pending=false;
-      for(const node of children){
-        if(node.localName==='menuseparator')pending=true;
-        if(byId.get(node.id)?.menu!==id)continue;
-        const a=byId.get(sorted[cursor++].id);
-        if(seen.has(a.key))continue;
-        if(pending&&native.length)breaks.add(a.key);
-        pending=false;
-        seen.add(a.key);
-        native.push(a);
+    filterDefs(shadow);
+    add(shadow,'style',`
+      button[hidden]{display:none}
+      button:disabled{opacity:.38;cursor:default}
+      .row{user-select:none;cursor:pointer}
+      .row.picked,.row.picked:hover{background:var(--tint);color:var(--legible,var(--strong))}
+      .row.under{box-shadow:inset 0 -2px var(--accent)}
+      .row.separator{height:14px;cursor:grab}
+      .separator .grip{height:10px}
+      .rule{height:1px;flex:1;background:color-mix(in srgb,var(--muted) 43%,transparent)}
+      .muted .rule{background:none;border-top:1px dashed var(--muted)}
+      .picked .rule,.separator:hover .rule{height:2px;background:var(--legible,var(--strong))}
+      .title{flex-wrap:wrap;gap:5px}
+      .actions{flex-wrap:wrap;gap:1px}
+      .actions button{padding:6px 7px}
+      .actions .shift i{display:inline-block}
+      .actions .shift{color:var(--legible,var(--strong));background:var(--tint)}
+      .hint{font-size:12px;color:var(--muted);padding:0 22px 5px}
+      .adjust{padding:8px 10px;display:grid;gap:6px}
+      .adjust label{justify-content:space-between;gap:6px;font-size:12px}
+      .adjust output{color:var(--legible,var(--strong))}
+      .adjust input{padding:0;margin:0;width:100%;height:16px}
+      .adjust .examples{display:flex;align-items:center;justify-content:space-around;height:26px}
+      .examples i,.sample i{width:var(--ms-size);height:var(--ms-size);filter:var(--ms-weight)}
+      .rail .adjust button{justify-content:center;padding:4px 0;font-size:12px;color:var(--muted)}
+      .rail h4{margin:11px 10px 5px}.rail button{padding-block:7px}
+      .rail{scrollbar-width:thin}
+      .rail button{gap:6px;font-size:13px}
+      @media(max-width:1020px){.rail button{font-size:12px}.rail button small{display:none}.rail button{padding-inline:5px}}
+      .title h1{white-space:nowrap}
+      @media(min-width:761px) and (max-height:820px){
+        .row{height:clamp(20px,calc((100dvh - 295px) / 22),24px)}
+        .row.separator{height:12px}
       }
-      // Preserve saved positions for commands that Zen creates on demand.
-      const extra=items.filter(a=>a.menu===id&&!seen.has(a.key));
-      if(extra.length&&native.length)breaks.add(extra[0].key);
-      data=ranked([...native,...extra],order,a=>a.key);
+      @media(max-width:760px){.adjust{min-width:166px;display:flex;align-items:center}.adjust input{width:80px}.rail .adjust button{width:auto}.title{padding:6px 10px}.hint{padding-inline:10px}.rail .examples{display:none}}
+    `);
+    const adjust=el(rail,'div','adjust');
+    function slider(label,key,min,max){
+      const l=el(adjust,'label','',label),out=el(l,'output');
+      const input=el(adjust,'input');input.type='range';input.min=min;input.max=max;input.step=1;
+      input.setAttribute('aria-label',label);
+      input.oninput=paintIcons;
+      input.onchange=()=>edit({[key]:Number(input.value)});
+      return [input,out];
+    }
+    const [size,sizeOut]=slider('Icon size','iconSize',12,24);
+    const [weight,weightOut]=slider('Thickness','iconWeight',0,3);
+    const examples=el(adjust,'div','examples');
+    for(const name of ['reload','folder','bookmark','pin'])icon(examples,name);
+    button(adjust,'Reset icons',()=>edit({iconSize:null,iconWeight:null}));
+    const undo=button(actions,'Undo',()=>historyStep(false),'u-turn-to-left');
+    const redo=button(actions,'Redo',()=>historyStep(true));
+    undo.title='Undo (Ctrl + Z)';redo.title='Redo (Ctrl + Y or Ctrl + Shift + Z)';
+    const up=button(actions,'',()=>step(-1),'arrow-up','shift');
+    const down=button(actions,'',()=>step(1),'arrow-down','shift');
+    const clear=button(actions,'Clear',()=>clearChoice(),null,'shift');
+    up.setAttribute('aria-label','Move selection up');down.setAttribute('aria-label','Move selection down');
+    up.title='Move selection up';down.title='Move selection down';
+    const hint=el(section,'div','hint','Click an icon to change it. Ctrl-click rows or separators to select, Shift-click for a range. Drag or use Alt + Up / Down.');
+    grid.before(hint);
+    for(const b of [all,here])b.addEventListener('change',render);
+
+    // Use the same assets for the action list, preview and native popup.
+    const picker=el(shadow,'div','overlay');picker.hidden=true;
+    const tray=el(picker,'div','preview choices');
+    const pickerHeader=el(tray,'header'),pickerTitle=el(pickerHeader,'span');
+    el(pickerHeader,'div','space');
+    let pickerFocus=null;
+    const closePicker=()=>{
+      picker.hidden=true;main.inert=false;
+      pickerFocus?.focus({preventScroll:true});
+    };
+    const dismissPreview=panel.dismiss;
+    panel.dismiss=()=>{if(picker.hidden)return dismissPreview();closePicker();return true};
+    let picking=null;
+    const choose=name=>{
+      edit({['glyph.'+picking.key]:name});closePicker();render();
+      Array.from(grid.querySelectorAll('.row')).find(n=>n.dataset.key===picking.key)?.querySelector('button')?.focus({preventScroll:true});
+    };
+    button(pickerHeader,'Default',()=>choose(null));
+    button(pickerHeader,'Close',closePicker);
+    const palette=el(tray,'div','palette');
+    const choices=new Set([...items.map(a=>a.icon),...'sparkles bolt lightbulb signature library dart-down dice info help settings security heart link screen home camera private-window extension arrow-up arrow-down arrow-left arrow-right check history pin duplicate-tab folder bookmark palette reload search-glass'.split(' ')]);
+    for(const name of choices){
+      const b=button(palette,'',()=>choose(name),name);
+      b.title=name.replaceAll('-',' ');b.setAttribute('aria-label',b.title);b.dataset.name=name;
+    }
+    function openPicker(a){
+      pickerFocus=shadow.activeElement;picking=a;pickerTitle.textContent=a.label;
+      for(const b of palette.children)b.classList.toggle('chosen',b.dataset.name===glyph(a));
+      picker.hidden=false;main.inert=true;
+      palette.querySelector('.chosen')?.focus();
+    }
+    picker.onclick=e=>{if(e.target===picker)closePicker()};
+    add(shadow,'style',`
+      .choices{width:min(490px,95vw)}
+      .choices .palette{display:grid;grid-template-columns:repeat(auto-fit,minmax(38px,1fr));gap:4px;padding:12px 3px}
+      .palette button{height:36px;padding:0;justify-content:center}
+      .palette button.chosen,.palette button:hover,.iconFocus:hover{background:var(--tint);color:var(--legible,var(--strong))}
+      .row .iconFocus{padding:2px;flex:none;border-radius:4px}
+      .row.off .iconFocus i{opacity:.55}
+    `);
+
+
+    const chosen=new Set();
+    let anchor=null;
+    const canSort=()=>flag('enabled',true)&&flag('sort',true);
+    const locked=a=>!a.divider&&fixed.has(a.ids[0]);
+    const edit=values=>commit(id,values);
+    function readLayout(){
+      const order=canSort()?saved(id):[];
+      const {sequence}=layout(document.getElementById(id),order,true);
+      const unique=new Map();
+      for(const a of [...sequence,...items.filter(a=>a.menu===id)])unique.set(a.key,a);
+      data=[...unique.values()];
+      if(order.some(k=>k.startsWith('sep.')))data=ranked(data,order,a=>a.key);
     }
     function load(){
       nav.forEach((b,i)=>b.classList.toggle('selected',roots[i]===id));
       heading.textContent=names[roots.indexOf(id)];
       find.value='';find.placeholder='Find in '+heading.textContent;
-      here.checked=flag('lines.'+id);here.disabled=all.checked;
-      readLayout();render();grid.scrollTop=0;
+      chosen.clear();anchor=null;
+      readLayout();sync();render();grid.scrollTop=0;
     }
     function updateCount(){
-      count.textContent=data.filter(a=>!flag(a.key)).length+' of '+data.length+' checked';
+      const commands=data.filter(a=>!a.divider);
+      count.textContent=chosen.size?chosen.size+' selected':commands.filter(a=>!flag(a.key)).length+' of '+commands.length+' checked';
+      for(const b of [up,down,clear])b.hidden=!chosen.size;
     }
     function preview(){
       sample.replaceChildren();
@@ -2517,29 +2808,92 @@ footer{gap:12px}
       const linesOff=enabled&&(all.checked||here.checked);
       let pending=false,shown=0;
       for(const a of data){
-        if(breaks.has(a.key))pending=true;
+        if(a.divider){pending=true;continue}
         if(enabled&&flag(a.key))continue;
         if(shown&&pending&&!linesOff)el(sample,'hr');
         pending=false;shown++;
-        icon(el(sample,'div','',a.label),a.icon);
+        icon(el(sample,'div','',a.label),glyph(a));
       }
       if(!shown)el(sample,'div','','All actions hidden');
       el(sample,'p','empty','Zen shows only the actions available in the current context.');
       main.inert=true;overlay.hidden=false;dialog.scrollTop=0;back.focus();
     }
-
-    const locked=a=>fixed.has(a.ids[0]);
-    function move(a,target){
-      if(!canSort()||!a||!target||a===target||locked(a)||locked(target)||find.value.trim())return;
-      const movable=data.filter(n=>!locked(n));
-      const dest=movable.indexOf(target),from=movable.indexOf(a);
-      if(from<0||dest<0)return;
-      movable.splice(dest,0,movable.splice(from,1)[0]);
+    function historyStep(redo){
+      const src=redo?future:past,dst=redo?past:future;
+      const entry=src.pop();if(!entry)return;
+      for(const c of entry.changes)write(c.key,redo?c.next:c.old);
+      dst.push(entry);
+      const scroll=id===entry.menu?grid.scrollTop:0;
+      id=entry.menu;load();grid.scrollTop=scroll;
+    }
+    function sync(){
+      all.checked=flag('lines');here.checked=flag('lines.'+id);here.disabled=all.checked;
+      custom.checked=flag('sort',true);enabledBox.checked=flag('enabled',true);
+      iconToggle.checked=flag('icons');
+      undo.disabled=!past.length;redo.disabled=!future.length;
+      size.value=iconSize();weight.value=iconWeight();
+      paintIcons();
+    }
+    function paintIcons(){
+      const px=Number(size.value),wt=Number(weight.value);
+      sizeOut.textContent=px+' px';weightOut.textContent=['Light','Regular','Medium','Bold'][wt];
+      host.style.setProperty('--ms-size',px+'px');
+      host.style.setProperty('--ms-weight',wt===1?'none':'url("#ms-weight-'+wt+'")');
+    }
+    panel.sync=sync;
+    panel.historyKey=e=>{
+      if(!picker.hidden||!overlay.hidden||!(e.ctrlKey||e.metaKey)||e.altKey)return false;
+      if(shadow.activeElement===find&&find.value)return false;
+      if(!['KeyZ','KeyY'].includes(e.code))return false;
+      e.preventDefault();e.stopPropagation();
+      historyStep(e.code==='KeyY'||e.shiftKey);return true;
+    };
+    function paintSelection(){
+      for(const row of grid.querySelectorAll('.row')){
+        const selected=chosen.has(row.dataset.key);
+        row.classList.toggle('picked',selected);
+        row.setAttribute('aria-selected',String(selected));
+      }
+      updateCount();
+    }
+    function pick(a,e={}){
+      if(locked(a)||!canSort()||find.value.trim())return;
+      const toggle=e.ctrlKey||e.metaKey;
+      if(!toggle)chosen.clear();
+      if(e.shiftKey&&anchor&&data.includes(anchor)){
+        const x=data.indexOf(anchor),y=data.indexOf(a);
+        for(const n of data.slice(Math.min(x,y),Math.max(x,y)+1))if(!locked(n))chosen.add(n.key);
+      }else{
+        if(toggle&&chosen.has(a.key))chosen.delete(a.key);else chosen.add(a.key);
+        anchor=a;
+      }
+      paintSelection();
+    }
+    function clearChoice(){chosen.clear();anchor=null;paintSelection()}
+    function move(target,after){
+      if(!canSort()||!chosen.size||find.value.trim()||!target||locked(target)||chosen.has(target.key))return;
+      const picked=data.filter(a=>chosen.has(a.key));
+      const rest=data.filter(a=>!locked(a)&&!chosen.has(a.key));
+      const at=rest.indexOf(target);
+      if(at<0)return;
+      rest.splice(at+Number(after),0,...picked);
       let i=0;
-      data=data.map(n=>locked(n)?n:movable[i++]);
-      prefs.setStringPref('order.'+id,JSON.stringify(data.map(n=>n.key)));
-      readLayout();render();
-      grid.querySelectorAll('input')[data.indexOf(a)]?.focus();
+      const ordered=data.map(a=>locked(a)?a:rest[i++]);
+      if(ordered.every((a,i)=>data[i]===a))return;
+      const markers=new Set(saved(id).filter(k=>k.startsWith('show.sep.')));
+      for(const a of picked)if(a.divider)markers.add('show.'+a.key);
+      edit({['order.'+id]:JSON.stringify([...ordered.map(a=>a.key),...markers])});
+      readLayout();anchor=data.find(a=>chosen.has(a.key));render();
+      grid.querySelector('.picked')?.focus({preventScroll:true});
+      const pickedRows=grid.querySelectorAll('.picked');
+      pickedRows[after?pickedRows.length-1:0]?.scrollIntoView({block:'nearest'});
+    }
+    function step(dir){
+      const list=data.filter(a=>!locked(a));
+      const selected=list.filter(a=>chosen.has(a.key));
+      if(!selected.length)return;
+      const edge=dir<0?selected[0]:selected[selected.length-1];
+      move(list[list.indexOf(edge)+dir],dir>0);
     }
     function render(){
       updateCount();drag=null;
@@ -2547,46 +2901,78 @@ footer{gap:12px}
       const arr=data.filter(a=>(a.label+' '+a.group).toLowerCase().includes(q));
       const scroll=grid.scrollTop;grid.replaceChildren();
       if(!arr.length){el(grid,'div','empty','No matching actions');return}
-      const cut=Math.ceil(arr.length/2);
+      const height=a=>a.divider?0.56:1;
+      const half=arr.reduce((sum,a)=>sum+height(a),0)/2;
+      let cut=0,total=0;
+      while(cut<arr.length&&total<half)total+=height(arr[cut++]);
+      let position=0;
       for(const part of [arr.slice(0,cut),arr.slice(cut)]){
         const col=el(grid,'div');col.style.minWidth='0';
         for(const a of part){
           const row=el(col,'div','row');
-          if(!q&&breaks.has(a.key))row.classList.add('divider');
+          row.dataset.key=a.key;
           row.draggable=canSort()&&!q&&!locked(a);
-          row.title=a.label+(locked(a)?' (visibility only)':q?' (clear search to reorder)':!canSort()?' (enable custom order to move)':' - drag or press Alt + Up / Down');
-          const num=el(row,'small','position',String(data.indexOf(a)+1));
+          row.title=a.label+(locked(a)?' (visibility only)':q?' (clear search to reorder)':!canSort()?' (enable custom order to move)':' - Ctrl-click to add, Shift-click for range, Alt + Up / Down to move');
+          row.setAttribute('aria-label',a.label);
+          const num=el(row,'small','position',a.divider?'':String(++position));
           num.setAttribute('aria-hidden','true');
           const grip=el(row,'div','grip');
           if(!row.draggable)grip.style.visibility='hidden';
-          const lab=el(row,'label');icon(lab,a.icon);el(lab,'span','',a.label);
-          const box=el(lab,'input');box.type='checkbox';box.checked=!flag(a.key);
-          row.classList.toggle('off',!box.checked);
-          box.onchange=()=>{
-            prefs.setBoolPref(a.key,!box.checked);
-            row.classList.toggle('off',!box.checked);updateCount();
-          };
+          if(a.divider){
+            row.classList.add('separator');
+            row.classList.toggle('muted',all.checked||here.checked);
+            el(row,'div','rule');
+          }else{
+            const change=button(row,'',e=>{e.stopPropagation();openPicker(a)},glyph(a),'iconFocus');
+            change.title='Change icon for '+a.label;change.setAttribute('aria-label',change.title);
+            const lab=el(row,'label');el(lab,'span','',a.label);
+            const box=el(lab,'input');box.type='checkbox';box.checked=!flag(a.key);
+            row.classList.toggle('off',!box.checked);
+            box.onchange=()=>{
+              edit({[a.key]:!box.checked});
+              row.classList.toggle('off',!box.checked);updateCount();
+            };
+            lab.onclick=e=>{if(e.target!==box&&row.draggable)e.preventDefault()};
+          }
           if(!row.draggable)continue;
-          box.onkeydown=e=>{
+          row.tabIndex=0;
+          row.onclick=e=>{
+            if(e.target.localName==='input')return;
+            e.preventDefault();pick(a,e);row.focus({preventScroll:true});
+          };
+          row.onkeydown=e=>{
+            if(e.code==='Space'&&e.target===row){e.preventDefault();pick(a,e);return}
             if(!e.altKey||!['ArrowUp','ArrowDown'].includes(e.key))return;
             e.preventDefault();e.stopPropagation();
-            const movable=data.filter(n=>!locked(n));
-            move(a,movable[movable.indexOf(a)+(e.key==='ArrowDown'?1:-1)]);
+            if(!chosen.has(a.key))pick(a);
+            step(e.key==='ArrowDown'?1:-1);
           };
-          row.ondragstart=e=>{drag=a;e.dataTransfer.setData('application/x-menu-studio',a.key);e.dataTransfer.effectAllowed='move'};
-          row.ondragover=e=>{if(drag){e.preventDefault();row.classList.add('over')}};
-          row.ondragleave=()=>row.classList.remove('over');
-          row.ondragend=()=>{drag=null;row.classList.remove('over')};
-          row.ondrop=e=>{e.preventDefault();row.classList.remove('over');move(drag,a);drag=null};
+          row.ondragstart=e=>{
+            if(!chosen.has(a.key))pick(a);
+            drag=a;e.dataTransfer.setData('application/x-menu-studio',a.key);e.dataTransfer.effectAllowed='move';
+          };
+          const lower=e=>e.clientY>row.getBoundingClientRect().top+row.getBoundingClientRect().height/2;
+          row.ondragover=e=>{
+            if(!drag||chosen.has(a.key))return;
+            e.preventDefault();row.classList.toggle('over',!lower(e));row.classList.toggle('under',lower(e));
+          };
+          row.ondragleave=()=>row.classList.remove('over','under');
+          row.ondragend=()=>{drag=null;for(const r of grid.querySelectorAll('.over,.under'))r.classList.remove('over','under')};
+          row.ondrop=e=>{
+            if(!drag)return;
+            e.preventDefault();row.classList.remove('over','under');move(a,lower(e));drag=null;
+          };
         }
       }
-      grid.scrollTop=scroll;
+      paintSelection();grid.scrollTop=scroll;
     }
-    find.oninput=()=>{render();grid.scrollTop=0};
+    find.oninput=()=>{clearChoice();render();grid.scrollTop=0};
     load();find.focus();
   }
 
+
   function keydown(e){
+    if(panel?.historyKey?.(e))return;
     if(e.key==='Escape'&&panel){e.preventDefault();e.stopPropagation();if(!panel.dismiss?.())close();return}
     if(e.code==='KeyM'&&e.ctrlKey&&e.altKey&&e.shiftKey&&!e.repeat&&flag('shortcut',true)){
       e.preventDefault();e.stopPropagation();panel?close():open();
@@ -2597,6 +2983,9 @@ footer{gap:12px}
   window.addEventListener('keydown',keydown,true);
   prefs.addObserver('',refresh);refresh();
   function destroy(){
+    disposed=true;launcher?.remove();filters.remove();
+    window.removeEventListener('popupshowing',appPanel);
+    window.removeEventListener('popupshown',appPanel);
     close();for(const root of active.keys())restore(root);
     for(const type of events)window.removeEventListener(type,popup);
     window.removeEventListener('keydown',keydown,true);

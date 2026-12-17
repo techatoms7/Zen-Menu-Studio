@@ -79,7 +79,7 @@
   },
   {
     "type": "checkbox",
-    "label": "Toolbar",
+    "label": "Sidebar & Toolbar",
     "property": "zenmenustudio.lines.toolbar-context-menu",
     "defaultValue": false,
     "restart": false
@@ -122,6 +122,13 @@
   {
     "type": "separator",
     "label": "Tabs · everyday actions · hide items"
+  },
+  {
+    "type": "checkbox",
+    "label": "Group selected tabs",
+    "property": "zenmenustudio.hide.groupSelected",
+    "defaultValue": false,
+    "restart": false
   },
   {
     "type": "checkbox",
@@ -354,7 +361,14 @@
   },
   {
     "type": "checkbox",
-    "label": "Share tabs",
+    "label": "Share submenu",
+    "property": "zenmenustudio.hide.shareParent",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Share selected tabs",
     "property": "zenmenustudio.hide.context_shareSelectedTabs",
     "defaultValue": false,
     "restart": false
@@ -1446,11 +1460,60 @@
   },
   {
     "type": "separator",
-    "label": "Toolbar · layout · hide items"
+    "label": "Sidebar & Toolbar · layout · hide items"
   },
   {
     "type": "checkbox",
-    "label": "Compact mode",
+    "label": "Menu bar",
+    "property": "zenmenustudio.hide.toggle_toolbar-menubar",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Enable compact mode",
+    "property": "zenmenustudio.hide.zen-context-menu-compact-mode-toggle",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "New folder",
+    "property": "zenmenustudio.hide.zen-context-menu-new-folder-toolbar",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Live folder",
+    "property": "zenmenustudio.hide.zen-panel-ui-live-folder-create",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Change theme",
+    "property": "zenmenustudio.hide.zenToolbarThemePicker",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Set profile",
+    "property": "zenmenustudio.hide.zen-toolbar-context-set-profile",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Tabs on the right",
+    "property": "zenmenustudio.hide.zen-toolbar-context-tabs-right",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Compact mode submenu",
     "property": "zenmenustudio.hide.zen-context-menu-compact-mode",
     "defaultValue": false,
     "restart": false
@@ -1534,7 +1597,7 @@
   },
   {
     "type": "separator",
-    "label": "Toolbar · tabs and extensions · hide items"
+    "label": "Sidebar & Toolbar · tabs and extensions · hide items"
   },
   {
     "type": "checkbox",

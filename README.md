@@ -1,37 +1,50 @@
-# Menu Studio for Zen
+# Menu Studio for Zen · 1.3.0
 
-Press **Ctrl + Alt + Shift + M** in a browser window to customize your right-click menus. Search for an action, uncheck it to hide it, or use Alt + Up / Down to move it. Clear the search to drag rows into place. Changes save automatically and apply the next time you open the menu.
+Open **… → Menu Studio** directly below Zen’s **Settings**, or press **Ctrl + Alt + Shift + M**. Changes save automatically and apply the next time you open a menu. Escape closes the picker or preview first, then the editor.
 
-## Context menu icons
+## Arrange a menu
 
-Turn on **Menu icons** at the bottom of the editor or **Use Menu Studio icons in context menus** in Sine settings. The option starts off. It uses the same local Zen icons as the editor for supported commands and submenus. Native checkmarks, radio buttons, the page navigation strip and third-party commands are left alone. Turn it off to restore the original styling.
+Choose a menu in the sidebar. Follow the numbers down the left column, then the right. Clear the search box to move commands. Turn on **Enabled** and **Custom order** to edit the order.
 
-## Compact editor · 1.2.0
+| Action | Control |
+| --- | --- |
+| Show or hide a command | Tick or untick its checkbox |
+| Select one command or separator | Click its text, grip or horizontal line |
+| Select separate rows | Ctrl-click each row |
+| Select a range | Click the first row and Shift-click the last |
+| Move a selection together | Drag any selected row to the insertion line, use the up/down buttons, or press Alt + Up / Down |
+| Undo / redo | Ctrl + Z / Ctrl + Y or Ctrl + Shift + Z |
+| Change one icon | Click the icon beside a command, then choose a replacement or **Default** |
 
-Choose a menu in the sidebar. Follow the numbered rows down the left column and continue at the top of the right column. The editor switches to one column in narrow windows. The active Zen theme supplies the accent, and the icons come from Zen’s built-in icon library.
+A selection moves as one block in its existing order. **Clear** clears the selection. The editor keeps up to 80 undo steps in the current window, including changes to visibility, icons and order. History lasts until the window closes or the mod reloads. Text editing shortcuts work normally inside an active search.
 
-Drag a row or focus its checkbox and press **Alt + Up / Down** to reorder. Rows without a grip are visibility-only controls. The editor and preview share one sequence based on Zen's native menu and your saved order. Turn off **Custom order** to see the native sequence without erasing your changes. **Reset order** restores Zen's native ordering.
+**Reset order** restores the native layout for the current menu. **Show all** clears its command filters. Turning off **Custom order** pauses reordering without deleting the saved sequence. Turning off **Enabled** pauses menu customizations.
 
-**Preview menu** shows an approximation using the menu slots Zen has loaded. Unchecked actions remain in the editor so you can restore them. The preview skips them when customization is enabled. It includes context-dependent actions together, so the actual right-click menu can be shorter. Separator checkboxes affect the preview and the browser menu. Editor section dividers stay visible for navigation. Press Escape to go back, then Escape again to close.
+## Separators and previews
 
-## Install through Sine
+Drag existing separators just like commands. **Hide all separators** and **Hide in this menu** keep dividers editable as dashed lines. Automatic cleanup normally suppresses leading, trailing and repeated separators. Previously saved orders keep their divider slots until you edit the layout.
 
-1. In Zen, open Settings → Sine Mods. This is an unpublished JavaScript mod. Review [studio.uc.js](studio.uc.js) before allowing JavaScript from unofficial sources.
-2. In the unpublished mod field, enter `techatoms7/Zen-Menu-Studio` and install it.
-3. Restart Zen and open the editor with **Ctrl + Alt + Shift + M**. Press Escape to close it.
+**Preview menu** follows the editor sequence and skips hidden commands when customization is active. Zen shows only actions applicable to the current context. It can generate additional actions when a menu opens. The page navigation buttons and nested pinned-page commands have fixed positions.
 
-## Choose what you see
+## Icons
 
-The editor and Sine preferences use the same settings. In the editor, a check means **show when available**. In Sine's **hide items** sections, a check means **hide**. All 242 action switches start with native visibility. The 24 sections cover tabs, Essentials, split view, folders, workspaces, links, text, images, media, PDF tools, downloads, bookmarks, history, extensions and toolbar commands.
+Enable **Menu icons** to use Studio icons in the actual right-click menus. The option starts off. Move the sidebar sliders to set size from 12 to 24 px and choose Light, Regular, Medium or Bold. The samples and preview reflect these settings. Thickness is an optical adjustment to the original Zen SVGs. **Reset icons** restores the default size and thickness. Use **Default** in the picker to undo an individual replacement.
 
-- **Hide all dividers** affects every supported menu. **Hide here** affects the selected menu. Automatic cleanup removes leading, repeated and trailing separators by default.
-- **Custom order** pauses or resumes your saved layouts. **Reset order** restores the selected menu's original order. **Show all** clears its item filters.
-- **Enabled** temporarily turns off customization while keeping your choices.
+Native checkmarks, radio buttons and the page navigation strip keep their built-in behavior. Some commands provided by other mods may have different names or layouts.
 
-## Scope and compatibility
+## What is covered
 
-The editor lists commands even if Zen only offers them in particular situations. Web content shares one order across page, link, selection and media contexts. You can move supported commands within their menu. The navigation row moves as a group. Its buttons and nested pinned-page commands have visibility controls only. Third-party entries, dynamically generated lists and website-owned menus are outside the ordering system.
+The 251 visibility settings cover tabs, folders, workspaces, page content, links, text, PDF, media, bookmarks, history, downloads, extensions and toolbar commands. Sine’s **hide items** switches have the opposite sense to Studio’s visibility checkboxes.
 
-Built against Zen 1.26b on Windows. The editor, preference changes, top-level tab separators and tab menu reordering were tested in an isolated Zen profile. Other menus and Sine installation still need live validation. If another mod changes the same menu, disable custom ordering first to isolate conflicts.
+- **Sidebar & Toolbar** covers the menu opened on empty space in Zen’s tab sidebar. Zen shares this menu with the toolbar. New Folder, Live Folder, Theme, Set Profile and compact-mode commands are included.
+- **Tabs → Share submenu** controls the whole Share parent separately from **Share selected tabs**.
+- **Group selected tabs** supports matching labels and identifiers. The command was absent in a clean Zen 1.26b profile and was tested with a temporary matching entry.
+- Website-owned menus and arbitrary extension commands are outside the editor.
 
-Settings are stored locally under `zenmenustudio.`. The script does not fetch remote code or send browsing data. Disable or remove the mod through Sine and restart Zen to unload it.
+## Install
+
+1. Open Zen Settings → Sine Mods. Review [studio.uc.js](studio.uc.js) before allowing JavaScript from unofficial sources.
+2. Install the unpublished mod using `techatoms7/Zen-Menu-Studio`.
+3. Restart Zen. For an existing installation, update in Sine and restart.
+
+Tested in an isolated Zen 1.26b profile on Windows. Direct installation through Sine and interactions with other installed mods still need testing. Preferences stay under `zenmenustudio.`. The script uses local Zen assets and makes no network requests.
