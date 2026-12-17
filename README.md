@@ -1,6 +1,14 @@
 # Menu Studio for Zen
 
-Press **Ctrl + Alt + Shift + M** in a browser window to customize your right-click menus. Search for an action, uncheck it to hide it, or use the arrows to move it. Clear the search to drag rows into place. Changes save automatically and apply the next time you open the menu.
+Press **Ctrl + Alt + Shift + M** in a browser window to customize your right-click menus. Search for an action, uncheck it to hide it, or use Alt + Up / Down to move it. Clear the search to drag rows into place. Changes save automatically and apply the next time you open the menu.
+
+## Compact editor · 1.1.0
+
+Choose a menu in the sidebar. Read down the left column and continue at the top of the right column. The editor switches to one column in narrow windows. The active Zen theme supplies the accent, and the icons come from Zen’s built-in icon library.
+
+Drag a row or focus its checkbox and press **Alt + Up / Down** to reorder. Rows without a grip are visibility-only controls. The default editor groups similar actions together. The first move saves the displayed sequence for that menu. **Reset order** restores Zen's native ordering.
+
+**Preview menu** shows an approximation using the menu slots Zen has loaded. It includes context-dependent actions together, so the actual right-click menu can be shorter. Separator checkboxes affect the preview and the browser menu. Editor section dividers stay visible for navigation. Press Escape to go back, then Escape again to close.
 
 ## Install through Sine
 
@@ -13,7 +21,7 @@ Press **Ctrl + Alt + Shift + M** in a browser window to customize your right-cli
 The editor and Sine preferences use the same settings. In the editor, a check means **show when available**. In Sine's **hide items** sections, a check means **hide**. All 242 action switches start with native visibility. The 24 sections cover tabs, Essentials, split view, folders, workspaces, links, text, images, media, PDF tools, downloads, bookmarks, history, extensions and toolbar commands.
 
 - **Hide all dividers** affects every supported menu. **Hide here** affects the selected menu. Automatic cleanup removes leading, repeated and trailing separators by default.
-- **Custom order** pauses or resumes your saved layouts. **Reset order** restores the selected menu's original order. **Show all in menu** clears its item filters.
+- **Custom order** pauses or resumes your saved layouts. **Reset order** restores the selected menu's original order. **Show all** clears its item filters.
 - **Enabled** temporarily turns off customization while keeping your choices.
 
 ## Scope and compatibility
