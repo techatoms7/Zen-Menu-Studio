@@ -2199,7 +2199,7 @@
   const byId=new Map(items.flatMap(i=>i.ids.map(id=>[id,i])));
   const roots=Object.keys(menus);
   const groupSelector=':is([label^="Group Selected Tab" i],[data-l10n-id*="group-selected-tab"],[id*="groupSelectedTab" i],[id*="group-selected-tab" i])';
-  const selectors=id=>id==='groupSelected'?'> '+groupSelector:id==='shareParent'?'> menu.share-tab-url-item':'#'+CSS.escape(id);
+  const selectors=id=>id==='groupSelected'?groupSelector:id==='shareParent'?'menu.share-tab-url-item':'#'+CSS.escape(id);
   const active=new Map();
   // The application panel is created lazily. Recheck after other menu listeners run.
   let launcher=null,disposed=false;
@@ -2253,10 +2253,202 @@
   const weightFilter=()=>iconWeight()===1?'none':'url("#ms-weight-'+iconWeight()+'")';
 
   // Keep a bounded session history of explicit edits, including bulk actions.
+  const iconSets={
+  "Folders and tabs": [
+    "folder",
+    "tab",
+    "duplicate-tab",
+    "container-tab",
+    "new-tab-image",
+    "pin",
+    "unpin",
+    "bookmark",
+    "bookmark-hollow",
+    "bookmark-star-on-tray",
+    "library",
+    "essential-add",
+    "essential-remove"
+  ],
+  "Navigation and windows": [
+    "back",
+    "forward",
+    "arrow-up",
+    "arrow-down",
+    "arrow-left",
+    "arrow-right",
+    "arrow-up-right",
+    "arrow-corner-down-right",
+    "arrow-rotate-anticlockwise",
+    "u-turn-to-left",
+    "reload",
+    "history",
+    "home",
+    "open",
+    "link",
+    "network",
+    "search-glass",
+    "search-page",
+    "popup",
+    "window",
+    "private-window"
+  ],
+  "Layout and tools": [
+    "menu",
+    "sliders",
+    "settings",
+    "customize",
+    "manage",
+    "extension",
+    "developer",
+    "inspector",
+    "console",
+    "brackets-curly",
+    "split",
+    "split-layout",
+    "sidebar",
+    "sidebar-right",
+    "sidebars-right",
+    "expand-sidebar",
+    "arrows-expand",
+    "arrows-collapse",
+    "fullscreen",
+    "fullscreen-exit",
+    "move-cursor",
+    "drag-indicator"
+  ],
+  "Editing and sharing": [
+    "edit-theme",
+    "edit-copy",
+    "edit-cut",
+    "edit-paste",
+    "edit-delete",
+    "signature",
+    "save",
+    "downloads",
+    "print",
+    "screenshot",
+    "camera",
+    "share",
+    "send-to-device",
+    "mail",
+    "translations",
+    "palette",
+    "paintbrush",
+    "eyedropper",
+    "trash"
+  ],
+  "Media and privacy": [
+    "media-play",
+    "media-pause",
+    "media-next",
+    "media-previous",
+    "media-mute",
+    "media-unmute",
+    "video-fill",
+    "microphone",
+    "screen",
+    "passwords",
+    "security",
+    "tracking-protection",
+    "permissions",
+    "cookies-fill"
+  ],
+  "Symbols": [
+    "plus",
+    "check",
+    "close",
+    "close-filled-round",
+    "info",
+    "help",
+    "heart",
+    "heart-circle-fill",
+    "sparkles",
+    "bolt",
+    "lightbulb",
+    "moon-stars",
+    "face-sun",
+    "dice",
+    "dart-down",
+    "wand-sparkle",
+    "square-wand-sparkle",
+    "boost",
+    "hammer"
+  ]
+};
+  const availableIcons=new Set(Object.values(iconSets).flat());
+  function parentsFor(id){
+    try{
+      const raw=JSON.parse(prefs.getStringPref('parents.'+id,'[]'));
+      if(!Array.isArray(raw))return [];
+      const seen=new Set(),result=[];
+      for(const p of raw){
+        if(!p||!/^parent\.[a-z0-9-]+$/.test(p.key)||typeof p.label!=='string'||!Array.isArray(p.members))continue;
+        const members=p.members.filter(k=>typeof k==='string'&&!seen.has(k)&&
+          (k.startsWith('sep.')||items.some(a=>a.menu===id&&a.key===k&&!fixed.has(a.ids[0])&&a.ids[0]!=='context-navigation')));
+        if(!members.length)continue;
+        for(const k of members)seen.add(k);
+        result.push({key:p.key,label:p.label.slice(0,48),members:[...new Set(members)]});
+      }
+      return result;
+    }catch{return []}
+  }
+  const parentItem=p=>({...p,parent:true,icon:'folder',group:'Custom parent',ids:[]});
+  function mountParents(root,state){
+    const groups=parentsFor(root.id);
+    if(!groups.length)return;
+    const entries=state.originalEntries||layout(root,[]).entries;
+    state.parents=[];
+    for(const p of groups){
+      const members=[...entries].filter(([n,a])=>p.members.includes(a.key)&&
+        (n.localName==='menu'||n.localName==='menuitem'||n.localName==='menuseparator'));
+      const available=members.some(([n,a])=>!a.divider&&!flag(a.key)&&visible(n));
+      if(!available)continue;
+      const menu=document.createXULElement('menu'),popup=document.createXULElement('menupopup');
+      menu.setAttribute('label',p.label);
+      menu.setAttribute('data-studio-parent',p.key);
+      menu.classList.add('menu-iconic');
+      menu.style.setProperty('--menuitem-icon','url("chrome://browser/skin/zen-icons/'+glyph(parentItem(p))+'.svg")');
+      menu.append(popup);
+      root.insertBefore(menu,members[0][0]);
+      const record={menu,popup,anchors:[],trimmed:[]};
+      state.parents.push(record);
+      for(const [node,a] of ranked(members,p.members,pair=>pair[1].key)){
+        const anchor=document.createComment('studio-member');
+        root.insertBefore(anchor,node);
+        record.anchors.push({node,anchor});
+        popup.append(node);
+      }
+      if(flag(p.key))menu.hidden=true;
+      const img=menu.querySelector(':scope > .menu-icon');
+      if(img){
+        img.style.setProperty('content',menu.style.getPropertyValue('--menuitem-icon'),'important');
+        img.style.setProperty('display','block','important');
+        img.style.visibility='inherit';
+        img.style.cssText+='; -moz-context-properties:fill,fill-opacity,stroke,stroke-opacity;fill:currentColor;stroke:currentColor;fill-opacity:1;margin-block:0;margin-inline-end:8px;flex:none;';
+        img.style.width=img.style.height=iconSize()+'px';
+        img.style.filter=weightFilter();
+      }
+      popup.addEventListener('popupshowing',e=>{
+        if(e.target===popup&&flag('clean',true))trim(popup,record);
+      });
+    }
+  }
+  function unmountParents(root,state){
+    for(const {menu,popup,anchors,trimmed} of state.parents||[]){
+      for(const n of trimmed)n.removeAttribute('data-ms-trim');
+      for(const {node,anchor} of anchors){
+        if(node.parentNode===popup&&anchor.parentNode===root)root.insertBefore(node,anchor);
+        anchor.remove();
+      }
+      menu.remove();
+    }
+  }
+
+
   const past=[],future=[];
   function current(k){
     if(!prefs.prefHasUserValue(k))return null;
-    if(k.startsWith('order.')||k.startsWith('glyph.'))return prefs.getStringPref(k);
+    if(k.startsWith('parents.')||k.startsWith('order.')||k.startsWith('glyph.'))return prefs.getStringPref(k);
     if(k==='iconSize'||k==='iconWeight')return prefs.getIntPref(k);
     return prefs.getBoolPref(k);
   }
@@ -2430,6 +2622,7 @@
     const state=active.get(root);
     if(!state)return;
     active.delete(root);
+    unmountParents(root,state);
     for(const [node,value] of state.exposed||[])node.setAttribute('hidden',value);
     for(const n of state.trimmed)n.removeAttribute('data-ms-trim');
     for(const {anchor,node} of state.slots){
@@ -2447,7 +2640,10 @@
       const state={slots:[],trimmed:[]};
       active.set(root,state);
       const order=flag('sort',true)?saved(root.id):[];
+      const grouped=parentsFor(root.id).length>0;
+      if(grouped)state.originalEntries=layout(root,[]).entries;
       if(order.length)state.slots=arrange(root,order);
+      if(grouped)mountParents(root,state);
     }
     if(active.has(root)&&flag('clean',true))trim(root,active.get(root));
   }
@@ -2636,7 +2832,7 @@ footer{gap:12px}
     const heading=el(title,'h1'),count=el(title,'span'),actions=el(title,'div','actions');
     button(actions,'Reset order',()=>{edit({['order.'+id]:null});load()},'history');
     button(actions,'Show all',()=>{
-      edit(Object.fromEntries(data.filter(a=>!a.divider&&flag(a.key)).map(a=>[a.key,false])));
+      edit(Object.fromEntries([...data,...ungrouped].filter(a=>!a.divider&&flag(a.key)).map(a=>[a.key,false])));
       render();
     },'check');
     const grid=el(section,'div','grid');
@@ -2742,29 +2938,39 @@ footer{gap:12px}
     el(pickerHeader,'div','space');
     let pickerFocus=null;
     const closePicker=()=>{
-      picker.hidden=true;main.inert=false;
+      picker.hidden=true;main.inert=!manager.hidden;
+      manager.inert=false;
+      if(!manager.hidden){badge.focus();return}
       pickerFocus?.focus({preventScroll:true});
     };
     const dismissPreview=panel.dismiss;
     panel.dismiss=()=>{if(picker.hidden)return dismissPreview();closePicker();return true};
     let picking=null;
     const choose=name=>{
+      if(picking===draft){draft.symbol=name||'folder';showBadge();closePicker();return}
       edit({['glyph.'+picking.key]:name});closePicker();render();
       Array.from(grid.querySelectorAll('.row')).find(n=>n.dataset.key===picking.key)?.querySelector('button')?.focus({preventScroll:true});
     };
     button(pickerHeader,'Default',()=>choose(null));
     button(pickerHeader,'Close',closePicker);
+    const iconFind=el(tray,'input');
+    iconFind.placeholder='Search 108 icons';iconFind.type='search';iconFind.setAttribute('aria-label','Search icons');
     const palette=el(tray,'div','palette');
-    const choices=new Set([...items.map(a=>a.icon),...'sparkles bolt lightbulb signature library dart-down dice info help settings security heart link screen home camera private-window extension arrow-up arrow-down arrow-left arrow-right check history pin duplicate-tab folder bookmark palette reload search-glass'.split(' ')]);
-    for(const name of choices){
-      const b=button(palette,'',()=>choose(name),name);
-      b.title=name.replaceAll('-',' ');b.setAttribute('aria-label',b.title);b.dataset.name=name;
+    for(const name of [...availableIcons].sort()){
+      const b=button(palette,name.replaceAll('-',' '),()=>choose(name),name);
+      b.title=name;b.dataset.name=name;
     }
+    iconFind.oninput=()=>{
+      const q=iconFind.value.trim().toLowerCase().replaceAll('-',' ');
+      for(const b of palette.children)b.hidden=!b.textContent.includes(q);
+    };
     function openPicker(a){
-      pickerFocus=shadow.activeElement;picking=a;pickerTitle.textContent=a.label;
-      for(const b of palette.children)b.classList.toggle('chosen',b.dataset.name===glyph(a));
+      pickerFocus=shadow.activeElement;picking=a;pickerTitle.textContent=a===draft?'Parent icon':a.label;
+      if(a===draft)manager.inert=true;
+      shadow.append(picker);iconFind.value='';iconFind.oninput();
+      for(const b of palette.children)b.classList.toggle('chosen',b.dataset.name===(a===draft?draft.symbol:glyph(a)));
       picker.hidden=false;main.inert=true;
-      palette.querySelector('.chosen')?.focus();
+      tray.scrollTop=0;iconFind.focus();
     }
     picker.onclick=e=>{if(e.target===picker)closePicker()};
     add(shadow,'style',`
@@ -2774,6 +2980,135 @@ footer{gap:12px}
       .palette button.chosen,.palette button:hover,.iconFocus:hover{background:var(--tint);color:var(--legible,var(--strong))}
       .row .iconFocus{padding:2px;flex:none;border-radius:4px}
       .row.off .iconFocus i{opacity:.55}
+    `);
+
+
+    let ungrouped=[],parents=[],draft=null;
+    const canNest=a=>!a.parent&&!locked(a)&&a.ids[0]!=='context-navigation';
+    const groupButton=button(actions,'New parent',()=>showParent(null),'folder');
+    groupButton.title='Group selected commands or choose commands in the next window';
+    const manager=el(shadow,'div','overlay');manager.hidden=true;
+    const form=el(manager,'div','preview parentForm');
+    form.setAttribute('role','dialog');form.setAttribute('aria-label','Edit parent menu');
+    const formHead=el(form,'header'),formTitle=el(formHead,'strong');
+    el(formHead,'div','space');
+    const cancelParent=()=>{manager.hidden=true;draft=null;main.inert=false;groupButton.focus()};
+    button(formHead,'Cancel',cancelParent);
+    const saveParent=button(formHead,'Save',saveDraft,null,'primary');
+    const nameLine=el(form,'div','nameLine');
+    const badge=button(nameLine,'',()=>openPicker(draft),'folder','badge');
+    badge.title='Choose a parent icon';badge.setAttribute('aria-label',badge.title);
+    const titleInput=el(nameLine,'input');titleInput.placeholder='Parent name, e.g. Tab tools';titleInput.maxLength=48;
+    titleInput.setAttribute('aria-label','Parent name');
+    const parentNote=el(form,'p','parentNote');
+    const filterInput=el(form,'input');filterInput.type='search';filterInput.placeholder='Find commands and separators';
+    filterInput.setAttribute('aria-label',filterInput.placeholder);
+    const memberList=el(form,'section','memberList');
+    const formFoot=el(form,'footer'),memberCount=el(formFoot,'span');
+    el(formFoot,'div','space');
+    const ungroup=button(formFoot,'Ungroup',()=>{
+      const key=draft.key;
+      edit({['parents.'+id]:JSON.stringify(parents.filter(p=>p.key!==key)),['glyph.'+key]:null,[key]:null});
+      cancelParent();load();
+    });
+    ungroup.title='Remove this parent and return its commands to the main menu';
+    const prevDismiss=panel.dismiss;
+    panel.dismiss=()=>{
+      if(!picker.hidden)return prevDismiss();
+      if(manager.hidden)return prevDismiss();
+      cancelParent();return true;
+    };
+    manager.onclick=e=>{if(e.target===manager)cancelParent()};
+    function showBadge(){
+      badge.replaceChildren();icon(badge,draft.symbol||'folder');
+    }
+    function showParent(p){
+      const key=p?.key||'parent.'+window.crypto.randomUUID();
+      const blocked=new Set(parents.filter(other=>other.key!==key).flatMap(other=>other.members));
+      const pool=ungrouped.filter(a=>canNest(a)&&!blocked.has(a.key));
+      const members=p?p.members.slice():pool.filter(a=>chosen.has(a.key)).map(a=>a.key);
+      draft={key,label:p?.label||'New parent',icon:'folder',symbol:p?glyph(p):'folder',pool,members,hidden:new Map()};
+      formTitle.textContent=p?'Edit parent':'New parent';
+      titleInput.value=p?.label||'';filterInput.value='';ungroup.hidden=!p;
+      parentNote.textContent='Click the icon to change it. Check commands to include them. Arrows set their order inside the submenu.';
+      showBadge();drawMembers();manager.hidden=false;main.inert=true;
+      memberList.scrollTop=0;titleInput.focus();titleInput.select();
+    }
+    function validateDraft(){
+      memberCount.textContent=draft.members.length+' included';
+      saveParent.disabled=!titleInput.value.trim()||!draft.pool.some(a=>!a.divider&&draft.members.includes(a.key));
+    }
+    titleInput.oninput=validateDraft;
+    titleInput.onkeydown=e=>{if(e.key==='Enter'&&!saveParent.disabled)saveDraft()};
+    filterInput.oninput=()=>{drawMembers();memberList.scrollTop=0};
+    function drawMembers(){
+      const scroll=memberList.scrollTop;
+      memberList.replaceChildren();
+      const query=filterInput.value.trim().toLowerCase();
+      const list=ranked(draft.pool,draft.members,a=>a.key);
+      for(const a of list){
+        if(!a.label.toLowerCase().includes(query))continue;
+        const i=draft.members.indexOf(a.key);
+        const line=el(memberList,'div',i>=0?'member inside':'member');
+        const lab=el(line,'label'),box=el(lab,'input');box.type='checkbox';box.checked=i>=0;
+        if(!a.divider)icon(lab,glyph(a));
+        el(lab,'span','',a.label);
+        if(a.divider)el(lab,'span','rule');
+        box.onchange=()=>{
+          if(box.checked)draft.members.push(a.key);else draft.members.splice(i,1);
+          drawMembers();
+        };
+        if(i<0)continue;
+        if(!a.divider){
+          const hidden=draft.hidden.get(a.key)??flag(a.key);
+          const vis=button(line,hidden?'Hidden':'Shown',()=>{draft.hidden.set(a.key,!hidden);drawMembers()});
+          vis.title='Toggle visibility in the actual menu';
+        }
+        for(const step of [-1,1]){
+          const b=button(line,'',()=>{
+            const pos=i+step;
+            draft.members.splice(pos,0,draft.members.splice(i,1)[0]);drawMembers();
+          },step<0?'arrow-up':'arrow-down');
+          b.title=step<0?'Move up':'Move down';b.setAttribute('aria-label',b.title);
+          b.disabled=i+step<0||i+step>=draft.members.length||!!query;
+        }
+      }
+      if(!memberList.children.length)el(memberList,'p','empty','No matching commands.');
+      memberList.scrollTop=scroll;validateDraft();
+    }
+    function saveDraft(){
+      if(!draft||saveParent.disabled)return;
+      const {key,members,symbol,hidden}=draft;
+      const next=parents.filter(p=>p.key!==key);
+      next.push({key,label:titleInput.value.trim(),members});
+      edit({['parents.'+id]:JSON.stringify(next),['glyph.'+key]:symbol==='folder'?null:symbol,...Object.fromEntries(hidden)});
+      cancelParent();load();
+      grid.querySelector('[data-key="'+key+'"]')?.scrollIntoView({block:'nearest'});
+    }
+    add(shadow,'style',`
+      .choices{width:min(590px,94vw)}
+      .choices .palette{grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px}
+      .palette button{flex-direction:column;gap:4px;height:62px;white-space:normal;line-height:13px;font-size:11px}
+      .palette button i{display:block;width:19px;height:19px}
+      .choices input,.parentForm input:not([type=checkbox]){padding:9px;border:1px solid var(--line);border-radius:8px;width:100%;background:var(--hover);min-width:0}
+      .parentForm{width:min(550px,95vw);display:flex;flex-direction:column;gap:10px;padding:16px;max-height:85vh}
+      .parentForm .memberList{overflow:auto;min-height:80px;display:block;scrollbar-width:thin}
+      .parentForm .member{display:flex;align-items:center;gap:4px;padding:4px 6px;border-bottom:1px solid var(--line)}
+      .member.inside{background:var(--soft)}
+      .member label{flex:1;gap:8px;cursor:pointer;min-height:28px}
+      .member button{padding:5px;font-size:12px}
+      .member input[type=checkbox]{margin:0;order:-1}
+      .nameLine{display:flex;align-items:center;gap:8px}
+      .parentNote{margin:0;font-size:12px;color:var(--muted)}
+      .parentForm footer{padding:6px 2px 0}
+      .badge,.parentEdit{background:var(--tint);color:var(--legible,var(--strong))}
+      .badge i{width:20px;height:20px}
+      .row .parentEdit{padding:2px 8px;font-size:12px}
+      .preview .sample .nested{display:block;padding:0 0 0 22px}
+      .nested summary{display:flex;align-items:center;gap:10px;padding:6px 9px;cursor:pointer}
+      .nested summary::after{content:'›';margin-left:auto}
+      .nested[open] summary::after{transform:rotate(90deg)}
+      .member .rule{min-width:30px}
     `);
 
 
@@ -2788,7 +3123,20 @@ footer{gap:12px}
       const unique=new Map();
       for(const a of [...sequence,...items.filter(a=>a.menu===id)])unique.set(a.key,a);
       data=[...unique.values()];
-      if(order.some(k=>k.startsWith('sep.')))data=ranked(data,order,a=>a.key);
+      if(order.length)data=ranked(data,order,a=>a.key);
+      ungrouped=data;
+      parents=parentsFor(id);
+      const owner=new Map(),seen=new Set();
+      for(const p of parents)for(const k of p.members)owner.set(k,p);
+      data=[];
+      for(const a of ungrouped){
+        const p=owner.get(a.key);
+        if(!p){data.push(a);continue}
+        if(seen.has(p.key))continue;
+        seen.add(p.key);
+        const children=ranked(ungrouped.filter(child=>owner.get(child.key)===p),p.members,c=>c.key);
+        data.push({...parentItem(p),children,group:'Custom parent '+children.map(c=>c.label).join(' ')});
+      }
     }
     function load(){
       nav.forEach((b,i)=>b.classList.toggle('selected',roots[i]===id));
@@ -2800,6 +3148,7 @@ footer{gap:12px}
     function updateCount(){
       const commands=data.filter(a=>!a.divider);
       count.textContent=chosen.size?chosen.size+' selected':commands.filter(a=>!flag(a.key)).length+' of '+commands.length+' checked';
+      groupButton.disabled=!data.some(canNest);
       for(const b of [up,down,clear])b.hidden=!chosen.size;
     }
     function preview(){
@@ -2809,10 +3158,21 @@ footer{gap:12px}
       let pending=false,shown=0;
       for(const a of data){
         if(a.divider){pending=true;continue}
+        if(a.parent&&!a.children.some(n=>!n.divider&&(!enabled||!flag(n.key))))continue;
         if(enabled&&flag(a.key))continue;
         if(shown&&pending&&!linesOff)el(sample,'hr');
         pending=false;shown++;
-        icon(el(sample,'div','',a.label),glyph(a));
+        if(a.parent){
+          const details=el(sample,'details','nested');
+          icon(el(details,'summary','',a.label),glyph(a));
+          let line=false,has=false;
+          for(const child of a.children){
+            if(child.divider){line=true;continue}
+            if(enabled&&flag(child.key))continue;
+            if(line&&has&&!linesOff)el(details,'hr');
+            line=false;has=true;icon(el(details,'div','',child.label),glyph(child));
+          }
+        }else icon(el(sample,'div','',a.label),glyph(a));
       }
       if(!shown)el(sample,'div','','All actions hidden');
       el(sample,'p','empty','Zen shows only the actions available in the current context.');
@@ -2842,7 +3202,7 @@ footer{gap:12px}
     }
     panel.sync=sync;
     panel.historyKey=e=>{
-      if(!picker.hidden||!overlay.hidden||!(e.ctrlKey||e.metaKey)||e.altKey)return false;
+      if(!manager.hidden||!picker.hidden||!overlay.hidden||!(e.ctrlKey||e.metaKey)||e.altKey)return false;
       if(shadow.activeElement===find&&find.value)return false;
       if(!['KeyZ','KeyY'].includes(e.code))return false;
       e.preventDefault();e.stopPropagation();
@@ -2882,7 +3242,7 @@ footer{gap:12px}
       if(ordered.every((a,i)=>data[i]===a))return;
       const markers=new Set(saved(id).filter(k=>k.startsWith('show.sep.')));
       for(const a of picked)if(a.divider)markers.add('show.'+a.key);
-      edit({['order.'+id]:JSON.stringify([...ordered.map(a=>a.key),...markers])});
+      edit({['order.'+id]:JSON.stringify([...ordered.flatMap(a=>a.parent?a.members:[a.key]),...markers])});
       readLayout();anchor=data.find(a=>chosen.has(a.key));render();
       grid.querySelector('.picked')?.focus({preventScroll:true});
       const pickedRows=grid.querySelectorAll('.picked');
@@ -2925,6 +3285,10 @@ footer{gap:12px}
           }else{
             const change=button(row,'',e=>{e.stopPropagation();openPicker(a)},glyph(a),'iconFocus');
             change.title='Change icon for '+a.label;change.setAttribute('aria-label',change.title);
+            if(a.parent){
+              const manage=button(row,'Edit ('+a.children.length+')',e=>{e.stopPropagation();showParent(a)},null,'parentEdit');
+              manage.title='Edit or ungroup '+a.label;
+            }
             const lab=el(row,'label');el(lab,'span','',a.label);
             const box=el(lab,'input');box.type='checkbox';box.checked=!flag(a.key);
             row.classList.toggle('off',!box.checked);

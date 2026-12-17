@@ -1,10 +1,10 @@
 {
   "id": "zen-menu-studio",
   "name": "Menu Studio",
-  "description": "Customize context menus in a compact, theme-aware editor with Zen icons, separator controls and a live preview. Press Ctrl + Alt + Shift + M.",
+  "description": "Group Zen context commands in custom parent menus, choose from 108 icons and arrange commands and separators.",
   "author": "techatoms7",
-  "version": "1.3.0",
-  "updatedAt": "2026-12-17T07:00:00Z",
+  "version": "1.4.0",
+  "updatedAt": "2026-12-17T07:30:00Z",
   "style": {
     "chrome": "chrome.css"
   },

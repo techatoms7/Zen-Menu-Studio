@@ -1,6 +1,14 @@
-# Menu Studio for Zen · 1.3.0
+# Menu Studio for Zen · 1.4.0
 
 Open **… → Menu Studio** directly below Zen’s **Settings**, or press **Ctrl + Alt + Shift + M**. Changes save automatically and apply the next time you open a menu. Escape closes the picker or preview first, then the editor.
+
+## Custom parent menus
+
+1. Select commands or separators in a single menu with Ctrl-click or Shift-click. Click **New parent**. You can also start with no selection and choose entries in the dialog.
+2. Enter a name and click the folder beside it to pick one of [108 icons](ICONS.md). Check the items to include, adjust their order with the arrows and click **Save**.
+3. Drag the parent to reposition it. Click **Edit** to rename it, adjust membership, toggle individual commands or **Ungroup**. Click its icon to change it. Open **Preview menu** and expand the parent to check its contents.
+
+Parents appear at their first member's position. Only commands available for the current right-click context appear. Empty parents stay hidden. Parent icons remain visible independently of the **Menu icons** switch for regular commands. Each command belongs to one custom parent at a time. Native submenus can be included. Custom parents cannot be nested inside one another. The navigation strip and fixed controls remain in their native locations. Ungrouping returns the commands to the current menu order. Undo and redo support parent edits.
 
 ## Arrange a menu
 
