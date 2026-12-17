@@ -2333,6 +2333,13 @@ footer{gap:12px}
         .row i{height:15px;width:15px}
       }
     `);
+    add(shadow,'style',`
+      .grid{padding-top:6px}
+      .row.divider{margin-top:6px;position:relative}
+      .row.divider::before{content:'';position:absolute;left:4px;right:4px;top:-4px;border-top:1px solid var(--line)}
+      .position{font-size:11px;width:19px;text-align:right;color:var(--muted);font-variant-numeric:tabular-nums;flex:none}
+      @media(max-height:800px){.row.divider{margin-top:5px}}
+    `);
     const icon=(p,name)=>{
       const i=el(p,'i');
       i.style.backgroundImage='url("chrome://browser/skin/zen-icons/'+name+'.svg")';
@@ -2388,8 +2395,9 @@ footer{gap:12px}
     here.onchange=()=>prefs.setBoolPref('lines.'+id,here.checked);
     all.addEventListener('change',()=>here.disabled=all.checked);
     el(footer,'div','space');
-    check(footer,'Custom order','sort',true);
-    check(footer,'Enabled','enabled',true);
+    const custom=check(footer,'Custom order','sort',true);
+    const enabledBox=check(footer,'Enabled','enabled',true);
+    for(const b of [custom,enabledBox])b.addEventListener('change',()=>{readLayout();render()});
     const overlay=el(shadow,'div','overlay');
     overlay.hidden=true;
     const dialog=el(overlay,'div','preview');
@@ -2412,54 +2420,65 @@ footer{gap:12px}
       b.title=menus[key];el(b,'small','',items.filter(a=>a.menu===key).length);
       return b;
     });
+    const breaks=new Set();
+    const canSort=()=>flag('enabled',true)&&flag('sort',true);
+
+    // Read Zen's direct children once for both views. A single checkbox can
+    // represent multiple native variants, such as Reload and Reload selected.
+    function readLayout(){
+      const root=document.getElementById(id);
+      const children=Array.from(root?.children||[]);
+      const slots=children.filter(n=>byId.get(n.id)?.menu===id);
+      const order=canSort()?saved(id):[];
+      const sorted=ranked(slots,order,n=>byId.get(n.id).key);
+      const seen=new Set(),native=[];
+      breaks.clear();
+      let cursor=0,pending=false;
+      for(const node of children){
+        if(node.localName==='menuseparator')pending=true;
+        if(byId.get(node.id)?.menu!==id)continue;
+        const a=byId.get(sorted[cursor++].id);
+        if(seen.has(a.key))continue;
+        if(pending&&native.length)breaks.add(a.key);
+        pending=false;
+        seen.add(a.key);
+        native.push(a);
+      }
+      // Preserve saved positions for commands that Zen creates on demand.
+      const extra=items.filter(a=>a.menu===id&&!seen.has(a.key));
+      if(extra.length&&native.length)breaks.add(extra[0].key);
+      data=ranked([...native,...extra],order,a=>a.key);
+    }
     function load(){
       nav.forEach((b,i)=>b.classList.toggle('selected',roots[i]===id));
       heading.textContent=names[roots.indexOf(id)];
       find.value='';find.placeholder='Find in '+heading.textContent;
       here.checked=flag('lines.'+id);here.disabled=all.checked;
-      data=ranked(items.filter(a=>a.menu===id),saved(id),a=>a.key);
-      render();grid.scrollTop=0;
+      readLayout();render();grid.scrollTop=0;
     }
     function updateCount(){
-      count.textContent=data.filter(a=>!flag(a.key)).length+' of '+data.length+' shown';
+      count.textContent=data.filter(a=>!flag(a.key)).length+' of '+data.length+' checked';
     }
     function preview(){
       sample.replaceChildren();
       const enabled=flag('enabled',true);
-      const root=document.getElementById(id);
-      const order=enabled&&flag('sort',true)?saved(id):[];
-      // Project the same command slots as arrange(), without moving real menu nodes.
-      const children=Array.from(root?.children||[]);
-      const slots=children.filter(n=>byId.get(n.id)?.menu===id);
-      const sorted=ranked(slots,order,n=>byId.get(n.id).key);
-      const seen=new Set();
-      let cursor=0,pending=false,last=null;
       const linesOff=enabled&&(all.checked||here.checked);
-      function append(a){
-        if(seen.has(a.key))return;
-        seen.add(a.key);
-        if(enabled&&flag(a.key))return;
-        if(last&&pending&&!linesOff)el(sample,'hr');
-        pending=false;last=a.group;
+      let pending=false,shown=0;
+      for(const a of data){
+        if(breaks.has(a.key))pending=true;
+        if(enabled&&flag(a.key))continue;
+        if(shown&&pending&&!linesOff)el(sample,'hr');
+        pending=false;shown++;
         icon(el(sample,'div','',a.label),a.icon);
       }
-      for(const node of children){
-        if(node.localName==='menuseparator')pending=true;
-        if(byId.get(node.id)?.menu===id)append(byId.get(sorted[cursor++].id));
-      }
-      // Zen creates some actions lazily. Include them after the available slots.
-      for(const a of ranked(items.filter(a=>a.menu===id),order,a=>a.key)){
-        if(seen.has(a.key))continue;
-        if(last!==a.group)pending=true;
-        append(a);
-      }
-      if(!last)el(sample,'div','','All actions hidden');
-      el(sample,'p','empty','Illustrative groups. Zen shows applicable commands only.');
+      if(!shown)el(sample,'div','','All actions hidden');
+      el(sample,'p','empty','Zen shows only the actions available in the current context.');
       main.inert=true;overlay.hidden=false;dialog.scrollTop=0;back.focus();
     }
+
     const locked=a=>fixed.has(a.ids[0]);
     function move(a,target){
-      if(!a||!target||a===target||locked(a)||locked(target)||find.value.trim())return;
+      if(!canSort()||!a||!target||a===target||locked(a)||locked(target)||find.value.trim())return;
       const movable=data.filter(n=>!locked(n));
       const dest=movable.indexOf(target),from=movable.indexOf(a);
       if(from<0||dest<0)return;
@@ -2467,7 +2486,7 @@ footer{gap:12px}
       let i=0;
       data=data.map(n=>locked(n)?n:movable[i++]);
       prefs.setStringPref('order.'+id,JSON.stringify(data.map(n=>n.key)));
-      render();
+      readLayout();render();
       grid.querySelectorAll('input')[data.indexOf(a)]?.focus();
     }
     function render(){
@@ -2479,14 +2498,13 @@ footer{gap:12px}
       const cut=Math.ceil(arr.length/2);
       for(const part of [arr.slice(0,cut),arr.slice(cut)]){
         const col=el(grid,'div');col.style.minWidth='0';
-        let last='';
         for(const a of part){
-          const group=a.group.split(' · ').pop();
-          if(group!==last)el(col,'h3','',group[0].toUpperCase()+group.slice(1));
-          last=group;
           const row=el(col,'div','row');
-          row.draggable=!q&&!locked(a);
-          row.title=a.label+(locked(a)?' (visibility only)':q?' (clear search to reorder)':' — drag or press Alt + ↑ / ↓');
+          if(!q&&breaks.has(a.key))row.classList.add('divider');
+          row.draggable=canSort()&&!q&&!locked(a);
+          row.title=a.label+(locked(a)?' (visibility only)':q?' (clear search to reorder)':!canSort()?' (enable custom order to move)':' - drag or press Alt + Up / Down');
+          const num=el(row,'small','position',String(data.indexOf(a)+1));
+          num.setAttribute('aria-hidden','true');
           const grip=el(row,'div','grip');
           if(!row.draggable)grip.style.visibility='hidden';
           const lab=el(row,'label');icon(lab,a.icon);el(lab,'span','',a.label);

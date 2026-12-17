@@ -2,13 +2,13 @@
 
 Press **Ctrl + Alt + Shift + M** in a browser window to customize your right-click menus. Search for an action, uncheck it to hide it, or use Alt + Up / Down to move it. Clear the search to drag rows into place. Changes save automatically and apply the next time you open the menu.
 
-## Compact editor · 1.1.0
+## Compact editor · 1.1.1
 
-Choose a menu in the sidebar. Read down the left column and continue at the top of the right column. The editor switches to one column in narrow windows. The active Zen theme supplies the accent, and the icons come from Zen’s built-in icon library.
+Choose a menu in the sidebar. Follow the numbered rows down the left column and continue at the top of the right column. The editor switches to one column in narrow windows. The active Zen theme supplies the accent, and the icons come from Zen’s built-in icon library.
 
-Drag a row or focus its checkbox and press **Alt + Up / Down** to reorder. Rows without a grip are visibility-only controls. The default editor groups similar actions together. The first move saves the displayed sequence for that menu. **Reset order** restores Zen's native ordering.
+Drag a row or focus its checkbox and press **Alt + Up / Down** to reorder. Rows without a grip are visibility-only controls. The editor and preview share one sequence based on Zen's native menu and your saved order. Turn off **Custom order** to see the native sequence without erasing your changes. **Reset order** restores Zen's native ordering.
 
-**Preview menu** shows an approximation using the menu slots Zen has loaded. It includes context-dependent actions together, so the actual right-click menu can be shorter. Separator checkboxes affect the preview and the browser menu. Editor section dividers stay visible for navigation. Press Escape to go back, then Escape again to close.
+**Preview menu** shows an approximation using the menu slots Zen has loaded. Unchecked actions remain in the editor so you can restore them. The preview skips them when customization is enabled. It includes context-dependent actions together, so the actual right-click menu can be shorter. Separator checkboxes affect the preview and the browser menu. Editor section dividers stay visible for navigation. Press Escape to go back, then Escape again to close.
 
 ## Install through Sine
 
