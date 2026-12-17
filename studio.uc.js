@@ -2722,7 +2722,7 @@
   function current(k){
     if(!prefs.prefHasUserValue(k))return null;
     if(k==='quickRow'||k.startsWith('parents.')||k.startsWith('order.')||k.startsWith('glyph.'))return prefs.getStringPref(k);
-    if(k==='quickHeight'||k.startsWith('motion')||k==='iconSize'||k==='iconWeight')return prefs.getIntPref(k);
+    if(k==='quickHeight'||k==='quickColumns'||k==='quickSize'||k.startsWith('motion')||k==='iconSize'||k==='iconWeight')return prefs.getIntPref(k);
     return prefs.getBoolPref(k);
   }
   function write(k,v){
@@ -2878,7 +2878,21 @@
   for(const type of motionEvents)window.addEventListener(type,animatePopup,true);
 
   const quickHeight=()=>number('quickHeight',40,28,60);
-  const quickKeys=()=>[...new Set(prefs.getStringPref('quickRow','').split(',').filter(Boolean))].slice(0,6);
+  const quickColumns=()=>number('quickColumns',6,1,6);
+  const quickSize=()=>number('quickSize',iconSize(),12,32);
+  const quickConfig=()=>({columns:quickColumns(),size:quickSize(),height:quickHeight(),labels:flag('quickLabels')});
+  // Only rendered commands occupy grid cells. Grow rows enough to fit a caption.
+  function quickGrid(group,count,{columns,size,height,labels}=quickConfig()){
+    const cols=Math.max(1,Math.min(count,columns));
+    const row=Math.max(height,size+(labels?20:4));
+    group.style.setProperty('--ms-cols',String(cols));
+    group.style.setProperty('--ms-row',row+'px');
+    group.style.setProperty('--ms-quick-size',size+'px');
+    group.style.setProperty('--ms-quick-width',(cols*(labels?72:Math.max(32,size+8))+(cols-1)*2+8)+'px');
+    group.toggleAttribute('data-ms-labels',labels);
+    return row;
+  }
+  const quickKeys=()=>[...new Set(prefs.getStringPref('quickRow','').split(',').filter(Boolean))];
   function mountQuick(root,state){
     const keys=quickKeys();
     if(!keys.length)return;
@@ -2901,7 +2915,7 @@
       node.style.setProperty('--ms-quick-turn',name==='more'?'90deg':'0deg');
       group.append(node);
     }
-    if(records.length)root.prepend(group);
+    if(records.length){quickGrid(group,records.length);root.prepend(group)}
   }
   function restoreQuick(state){
     if(!state.quick)return;
@@ -2918,10 +2932,11 @@
     const dims='width:'+iconSize()+'px!important;height:'+iconSize()+'px!important;filter:'+weightFilter()+'!important;flex:none!important';
     return 'menupopup[data-ms-exit]{transition:opacity var(--ms-exit-time) ease-in!important;opacity:0!important;pointer-events:none!important}'+
       (show?'#appMenu-popup toolbarbutton.subviewbutton > .toolbarbutton-icon {max-width:none!important;max-height:none!important;'+dims+'}':'')+
-      '#tabContextMenu > [data-ms-quick]{display:flex!important;flex-direction:row!important;align-items:center;box-sizing:border-box!important;height:'+quickHeight()+'px!important;padding:1px 4px!important;margin-bottom:3px;gap:2px;border-bottom:'+(flag('lines')||flag('lines.tabContextMenu')?'0':'1px solid color-mix(in srgb,currentColor 18%,transparent)')+'}'+
-      '#tabContextMenu [data-ms-quick] > menuitem:not([hidden]){display:flex!important;flex:1 1 0!important;min-width:32px!important;align-items:center!important;justify-content:center!important;height:100%!important;min-height:0!important;padding:0 4px!important;margin:0!important}'+
+      '#tabContextMenu > [data-ms-quick]{display:grid!important;grid-template-columns:repeat(var(--ms-cols),minmax(0,1fr))!important;grid-auto-rows:var(--ms-row)!important;min-width:var(--ms-quick-width)!important;box-sizing:border-box!important;height:auto!important;padding:1px 4px!important;margin-bottom:3px;gap:2px;border-bottom:'+(flag('lines')||flag('lines.tabContextMenu')?'0':'1px solid color-mix(in srgb,currentColor 18%,transparent)')+'}'+
+      '#tabContextMenu [data-ms-quick] > menuitem:not([hidden]){display:flex!important;flex-direction:column!important;gap:2px!important;min-width:0!important;align-items:center!important;justify-content:center!important;height:100%!important;max-height:none!important;min-height:0!important;padding:0 3px!important;margin:0!important}'+
       '#tabContextMenu [data-ms-quick] > menuitem > :not(.menu-icon){display:none!important}'+
-      '#tabContextMenu [data-ms-quick] > menuitem > .menu-icon{display:block!important;visibility:inherit!important;content:var(--ms-quick-image)!important;rotate:var(--ms-quick-turn);margin:0!important;-moz-context-properties:fill,stroke;fill:currentColor;stroke:currentColor;'+dims+'}';
+      '#tabContextMenu [data-ms-quick][data-ms-labels] > menuitem::after{content:attr(aria-label)!important;display:block!important;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:11px/14px system-ui;text-align:center;pointer-events:none}'+
+      '#tabContextMenu [data-ms-quick] > menuitem > .menu-icon{display:block!important;visibility:inherit!important;content:var(--ms-quick-image)!important;rotate:var(--ms-quick-turn);margin:0!important;-moz-context-properties:fill,stroke;fill:currentColor;stroke:currentColor;width:var(--ms-quick-size)!important;height:var(--ms-quick-size)!important;max-width:none!important;max-height:none!important;flex:none!important;filter:'+weightFilter()+'!important}';
   }
 
   function refreshIcons(){
@@ -3577,7 +3592,21 @@ footer{gap:12px}
       .actions button:is(.resetOrder,.quickOpen):hover{filter:brightness(1.12)}
       .quickControls{display:flex;align-items:center;gap:8px}.quickControls span{flex:1;text-align:center}
       .backupCard .quickEditor,.sample .quickSample{box-sizing:border-box;min-height:0;flex:none;padding:1px 4px;gap:3px}
-      .quickEditor button{height:100%;padding:0 6px;flex:1;cursor:grab}
+      .backupCard:has(.quickEditor){gap:8px}
+      .backupCard .quickEditor,.preview .sample .quickSample{
+        display:grid;grid-template-columns:repeat(var(--ms-cols),minmax(0,1fr));grid-auto-rows:var(--ms-row);
+        gap:2px;max-height:26vh;overflow:auto;scrollbar-width:thin;padding:3px;
+      }
+      .preview .sample .quickSample{max-height:none}
+      .backupCard .quickEditor button,.preview .sample .quickSample>div{
+        display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;
+        height:100%;min-height:0;min-width:0;padding:0 3px;box-sizing:border-box;
+      }
+      .quickEditor button{cursor:grab}
+      .preview .quickSample i{width:var(--ms-quick-size);height:var(--ms-quick-size);margin:0;flex:none;filter:var(--ms-weight)}
+      .preview .quickSample[data-ms-labels]>:is(button,div)::after{
+        content:attr(aria-label);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:11px/14px system-ui;
+      }
       .quickEditor button.active{background:var(--accent)!important;color:var(--button-ink,white)!important}
       .quickEditor button.over{outline:2px solid var(--accent)}
       .motionLine,.quickPick,.quickSample{display:flex;align-items:center;gap:10px}
@@ -3641,10 +3670,20 @@ footer{gap:12px}
     }
     function quickDialog(){
       cardStart('Tabs · Quick row');
-      el(card,'p','','Choose up to six commands. Drag the icons to reorder, or select one and use the arrows.');
-      const heightLine=el(card,'label','motionLine');el(heightLine,'span','','Row height');
-      const height=el(heightLine,'input','quickHeight'),readout=el(heightLine,'output');
-      height.type='range';height.min=28;height.max=60;height.value=quickHeight();
+      el(card,'p','','Drag icons or use the arrows to reorder. Extra commands wrap to the next row.');
+      function control(label,cls,min,max,value){
+        const line=el(card,'label','motionLine');el(line,'span','',label);
+        const input=el(line,'input',cls);input.type='range';
+        input.min=min;input.max=max;input.value=value;
+        const out=el(line,'output');
+        input.oninput=resize;
+        return [input,out];
+      }
+      const [columns,columnOut]=control('Icons per row','quickColumns',1,6,quickColumns());
+      const [size,sizeOut]=control('Quick row icon size','quickSize',12,32,quickSize());
+      const [height,readout]=control('Row height','quickHeight',28,60,quickHeight());
+      const line=el(card,'label','motionLine');el(line,'span','','Show labels below icons');
+      const labels=el(line,'input','quickLabels');labels.type='checkbox';labels.checked=flag('quickLabels');labels.onchange=resize;
       const example=el(card,'div','quickSample quickEditor');
       const controls=el(card,'div','quickControls');
       let selected=quickKeys()[0],dragKey=null;
@@ -3655,10 +3694,12 @@ footer{gap:12px}
       prev.setAttribute('aria-label','Move left');next.setAttribute('aria-label','Move right');
       const list=el(card,'div','quickList');
       function resize(){
-        readout.textContent=height.value+' px';
-        example.style.height=height.value+'px';
+        columnOut.textContent=columns.value;
+        sizeOut.textContent=size.value+' px';
+        const row=quickGrid(example,keys.length,{columns:+columns.value,size:+size.value,height:+height.value,labels:labels.checked});
+        readout.textContent=row+' px'+(row>+height.value?' (fit)':'');
+        readout.title='Rows grow to fit the icon and label.';
       }
-      height.oninput=resize;resize();
       function moveKey(k,to){
         const from=keys.indexOf(k);
         if(from<0||to<0||to>=keys.length||from===to)return;
@@ -3673,6 +3714,7 @@ footer{gap:12px}
       }));
       const buttons=[];
       function draw(){
+        resize();
         if(!keys.includes(selected))selected=keys[0];
         const index=keys.indexOf(selected);
         prev.disabled=index<=0;next.disabled=index<0||index===keys.length-1;remove.disabled=index<0;
@@ -3696,11 +3738,11 @@ footer{gap:12px}
         for(const [b,k,out] of buttons){
           const i=keys.indexOf(k);
           b.classList.toggle('active',i>=0);b.setAttribute('aria-pressed',i>=0?'true':'false');
-          out.textContent=i>=0?String(i+1):'+';b.disabled=i<0&&keys.length>=6;
+          out.textContent=i>=0?String(i+1):'+';
         }
       }
       function toggle(k){
-        if(keys.includes(k))keys.splice(keys.indexOf(k),1);else if(keys.length<6){keys.push(k);selected=k}
+        if(keys.includes(k))keys.splice(keys.indexOf(k),1);else{keys.push(k);selected=k}
         draw();
       }
       for(const a of choices){
@@ -3709,7 +3751,7 @@ footer{gap:12px}
       }
       draw();
       const bar=el(card,'footer');button(bar,'Clear',()=>{keys.length=0;draw()});el(bar,'span','space');
-      button(bar,'Cancel',hideCard);button(bar,'Save',()=>{hideCard();edit({quickHeight:+height.value,quickRow:keys.join(',')||null});load()},null,'primary');
+      button(bar,'Cancel',hideCard);button(bar,'Save',()=>{hideCard();edit({quickColumns:+columns.value,quickSize:+size.value,quickLabels:labels.checked,quickHeight:+height.value,quickRow:keys.join(',')||null});load()},null,'primary');
       list.querySelector('button')?.focus();
     }
 
@@ -3726,7 +3768,7 @@ footer{gap:12px}
       });
     }
     const localDate=date=>date.toLocaleString(undefined,{year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'});
-    const allowedSetting=k=>/^(?:quickRow|quickHeight|animate|animateOpen|animateSub|animateClose|motionExit|motionStyle|motionTime|motionAmount|enabled|clean|sort|icons|shortcut|lines|iconSize|iconWeight|(?:lines|hide|divider|order|parents|glyph|parent)\.[\w.:-]+)$/.test(k);
+    const allowedSetting=k=>/^(?:quickRow|quickHeight|quickSize|quickColumns|quickLabels|animate|animateOpen|animateSub|animateClose|motionExit|motionStyle|motionTime|motionAmount|enabled|clean|sort|icons|shortcut|lines|iconSize|iconWeight|(?:lines|hide|divider|order|parents|glyph|parent)\.[\w.:-]+)$/.test(k);
     function snapshot(){
       const out=Object.create(null);
       for(const k of prefs.getChildList(''))if(allowedSetting(k)&&prefs.prefHasUserValue(k))out[k]=current(k);
@@ -3742,7 +3784,10 @@ footer{gap:12px}
         }else if(k.startsWith('order.')||k.startsWith('parents.')){
           if(typeof val!=='string'||!Array.isArray(JSON.parse(val)))throw Error('Invalid layout');
         }else if(k==='quickRow'){
-          if(typeof val!=='string'||val.split(',').length>6||val.split(',').some(key=>!items.some(a=>a.menu==='tabContextMenu'&&a.key===key)))throw Error('Invalid quick row');
+          if(typeof val!=='string'||new Set(val.split(',')).size!==val.split(',').length||val.split(',').some(key=>!items.some(a=>a.menu==='tabContextMenu'&&a.key===key)))throw Error('Invalid quick row');
+        }else if(k==='quickSize'||k==='quickColumns'){
+          const [min,max]=k==='quickSize'?[12,32]:[1,6];
+          if(!Number.isInteger(val)||val<min||val>max)throw Error('Invalid quick row setting');
         }else if(k==='quickHeight'){
           if(!Number.isInteger(val)||val<28||val>60)throw Error('Invalid row height');
         }else if(k.startsWith('motion')){
@@ -3882,8 +3927,8 @@ footer{gap:12px}
       const linesOff=enabled&&(all.checked||here.checked);
       const quick=enabled&&id==='tabContextMenu'?quickKeys().map(k=>data.find(a=>a.key===k&&!isOff(a))).filter(Boolean):[];
       if(quick.length){
-        const strip=el(sample,'div','quickSample');strip.style.height=quickHeight()+'px';
-        for(const a of quick){const col=el(strip,'div');icon(col,glyph(a));col.title=a.label}
+        const strip=el(sample,'div','quickSample');quickGrid(strip,quick.length);
+        for(const a of quick){const col=el(strip,'div');icon(col,glyph(a));col.title=a.label;col.setAttribute('aria-label',a.label)}
       }
       let pending=false,shown=quick.length;
       for(const a of data){
@@ -4031,7 +4076,7 @@ footer{gap:12px}
               change.title='Change icon for '+a.label;change.setAttribute('aria-label',change.title);
               const lab=el(row,'label');el(lab,'span','',a.label);
               const index=id==='tabContextMenu'?quickKeys().indexOf(a.key):-1;
-              if(index>=0&&!off)el(row,'small','quickIndex','Row '+(index+1));
+              if(index>=0&&!off)el(row,'small','quickIndex','Quick '+(index+1));
               if(a.parent){
                 const manage=button(row,'Edit',e=>{e.stopPropagation();showParent(a)},null,'parentEdit');
                 manage.title='Edit '+a.label+' ('+a.children.length+' entries)';

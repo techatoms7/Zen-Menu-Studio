@@ -1,12 +1,17 @@
-# Menu Studio for Zen · 1.7.0
+# Menu Studio for Zen · 1.8.0
 
 Open **… → Menu Studio** directly below Zen’s **Settings**, or press **Ctrl + Alt + Shift + M**. Changes save automatically and apply the next time you open a menu. Escape closes the picker or preview first, then the editor.
 
 ## Quick row for tabs
 
-Open **Tabs → Quick row** and select up to six commands in the order you want them to appear. The icons at the top show your selection. Drag icons into position, or select one and use the left and right arrow buttons or keyboard arrows. Adjust **Row height** from 28 to 60 px (default 40 px). Choose **Remove** for one item, or choose **Clear** and **Save** to switch off the row. Use **Preview menu** to see the result.
+Open **Tabs → Quick row** and select commands in the order you want them to appear. The icons at the top show your selection. Drag icons into position, or select one and use the left and right arrow buttons or keyboard arrows. Choose **Remove** for one item, or choose **Clear** and **Save** to switch off the row. Use **Preview menu** to see the result.
 
-When you right-click a tab, available actions move into an icon row at the top. Hover for labels. The editor marks each selected action with its row number and retains its normal position for when you remove it from the row. Hidden commands and commands assigned to custom parents are skipped. Submenus and separators stay in the vertical list. The row uses Studio icons even when **Menu icons** is off.
+- **Icons per row** sets one to six columns. Extra commands wrap onto new rows. For example, ten commands at four columns make rows of four, four and two.
+- **Quick row icon size** ranges from 12 to 32 px. It starts at the current menu icon size and becomes independent when you save the Quick row settings.
+- **Show labels below icons** starts off. Long labels are shortened to fit. Hover to see the full command.
+- **Row height** ranges from 28 to 60 px (default 40 px). Each row grows automatically if the icon and label need more space.
+
+When you right-click a tab, available actions fill the grid at the top. The editor marks each selected action with its position and retains its normal position for when you remove it from the row. Hidden commands and commands assigned to custom parents are skipped. Submenus and separators stay in the vertical list. The row uses Studio icons even when **Menu icons** is off.
 
 ## Menu animation
 
