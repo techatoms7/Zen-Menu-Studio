@@ -1,0 +1,1905 @@
+[
+  {
+    "type": "separator",
+    "label": "General · Ctrl + Alt + Shift + M opens the editor"
+  },
+  {
+    "type": "checkbox",
+    "label": "Apply menu customizations",
+    "property": "zenmenustudio.enabled",
+    "defaultValue": true,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Use saved menu order",
+    "property": "zenmenustudio.sort",
+    "defaultValue": true,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Remove duplicate and dangling separators",
+    "property": "zenmenustudio.clean",
+    "defaultValue": true,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Hide all separators in supported menus",
+    "property": "zenmenustudio.lines",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Enable the editor shortcut",
+    "property": "zenmenustudio.shortcut",
+    "defaultValue": true,
+    "restart": false
+  },
+  {
+    "type": "separator",
+    "label": "Separators · hide by menu"
+  },
+  {
+    "type": "checkbox",
+    "label": "Tabs",
+    "property": "zenmenustudio.lines.tabContextMenu",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Web content",
+    "property": "zenmenustudio.lines.contentAreaContextMenu",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Folders",
+    "property": "zenmenustudio.lines.zenFolderActions",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Workspaces",
+    "property": "zenmenustudio.lines.zenWorkspaceMoreActions",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Toolbar",
+    "property": "zenmenustudio.lines.toolbar-context-menu",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Bookmarks and history",
+    "property": "zenmenustudio.lines.placesContext",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Downloads",
+    "property": "zenmenustudio.lines.downloadsContextMenu",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Extensions",
+    "property": "zenmenustudio.lines.unified-extensions-context-menu",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Move tab",
+    "property": "zenmenustudio.lines.moveTabOptionsMenu",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Close multiple tabs",
+    "property": "zenmenustudio.lines.closeTabOptions",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "separator",
+    "label": "Tabs · everyday actions · hide items"
+  },
+  {
+    "type": "checkbox",
+    "label": "New tab",
+    "property": "zenmenustudio.hide.context_openANewTab",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Reload",
+    "property": "zenmenustudio.hide.context_reloadTab",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Play",
+    "property": "zenmenustudio.hide.context_playTab",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Mute or unmute",
+    "property": "zenmenustudio.hide.context_toggleMuteTab",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Pin",
+    "property": "zenmenustudio.hide.context_pinTab",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Unpin",
+    "property": "zenmenustudio.hide.context_unpinTab",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Unload",
+    "property": "zenmenustudio.hide.context_unloadTab",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Duplicate",
+    "property": "zenmenustudio.hide.context_duplicateTab",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Bookmark",
+    "property": "zenmenustudio.hide.context_bookmarkTab",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Select all tabs",
+    "property": "zenmenustudio.hide.context_selectAllTabs",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "separator",
+    "label": "Tabs · Essentials and pinned tabs · hide items"
+  },
+  {
+    "type": "checkbox",
+    "label": "Add to Essentials",
+    "property": "zenmenustudio.hide.context_zen-add-essential",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Remove from Essentials",
+    "property": "zenmenustudio.hide.context_zen-remove-essential",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Rename tab",
+    "property": "zenmenustudio.hide.context_zen-edit-tab-title",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Change icon",
+    "property": "zenmenustudio.hide.context_zen-edit-tab-icon",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Edit pinned page submenu",
+    "property": "zenmenustudio.hide.context_zen-edit-pinned-page",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Replace pinned URL with current URL",
+    "property": "zenmenustudio.hide.context_zen-replace-pinned-url-with-current",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Edit pinned URL",
+    "property": "zenmenustudio.hide.context_zen-edit-pinned-url",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Reset pinned tab",
+    "property": "zenmenustudio.hide.context_zen-reset-pinned-tab",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Add domain to routing",
+    "property": "zenmenustudio.hide.context_zen-add-domain-to-routing",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "separator",
+    "label": "Tabs · organization and split view · hide items"
+  },
+  {
+    "type": "checkbox",
+    "label": "Move to folder",
+    "property": "zenmenustudio.hide.context_zenMoveToFolder",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Split tabs",
+    "property": "zenmenustudio.hide.context_zenSplitTabs",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Share split view",
+    "property": "zenmenustudio.hide.context_zenShareSplitView",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Move to split view",
+    "property": "zenmenustudio.hide.context_moveTabToSplitView",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Separate split view",
+    "property": "zenmenustudio.hide.context_separateSplitView",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Reverse split view",
+    "property": "zenmenustudio.hide.context_reverseSplitView",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Move to new group",
+    "property": "zenmenustudio.hide.context_moveTabToNewGroup",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Move to group",
+    "property": "zenmenustudio.hide.context_moveTabToGroup",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Add to group",
+    "property": "zenmenustudio.hide.context_addTabToGroup",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Remove from group",
+    "property": "zenmenustudio.hide.context_ungroupTab",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Move tab submenu",
+    "property": "zenmenustudio.hide.context_moveTabOptions",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Reopen in container",
+    "property": "zenmenustudio.hide.context_reopenInContainer",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "separator",
+    "label": "Tabs · sharing and tools · hide items"
+  },
+  {
+    "type": "checkbox",
+    "label": "Share tabs",
+    "property": "zenmenustudio.hide.context_shareSelectedTabs",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Send to device",
+    "property": "zenmenustudio.hide.context_sendTabToDevice",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Add note",
+    "property": "zenmenustudio.hide.context_addNote",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Edit note",
+    "property": "zenmenustudio.hide.context_editNote",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Ask chatbot",
+    "property": "zenmenustudio.hide.context_askChat",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Summarize",
+    "property": "zenmenustudio.hide.context_askChatSummarize",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Create AI tab",
+    "property": "zenmenustudio.hide.context_createAITab",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Auto-hide toolbars",
+    "property": "zenmenustudio.hide.context_fullscreenAutohide",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Exit full screen",
+    "property": "zenmenustudio.hide.context_fullscreenExit",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "separator",
+    "label": "Tabs · closing · hide items"
+  },
+  {
+    "type": "checkbox",
+    "label": "Close tab",
+    "property": "zenmenustudio.hide.context_closeTab",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Close duplicate tabs",
+    "property": "zenmenustudio.hide.context_closeDuplicateTabs",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Close multiple tabs submenu",
+    "property": "zenmenustudio.hide.context_closeTabOptions",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Reopen closed tab",
+    "property": "zenmenustudio.hide.context_undoCloseTab",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "separator",
+    "label": "Move tab submenu · hide items"
+  },
+  {
+    "type": "checkbox",
+    "label": "Move to start",
+    "property": "zenmenustudio.hide.context_moveToStart",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Move to end",
+    "property": "zenmenustudio.hide.context_moveToEnd",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Move to new window",
+    "property": "zenmenustudio.hide.context_openTabInWindow",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Open in mini window",
+    "property": "zenmenustudio.hide.context_openTabInMiniWindow",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "separator",
+    "label": "Close multiple tabs submenu · hide items"
+  },
+  {
+    "type": "checkbox",
+    "label": "Close tabs before",
+    "property": "zenmenustudio.hide.context_closeTabsToTheStart",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Close tabs after",
+    "property": "zenmenustudio.hide.context_closeTabsToTheEnd",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Close other tabs",
+    "property": "zenmenustudio.hide.context_closeOtherTabs",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "separator",
+    "label": "Folders · hide items"
+  },
+  {
+    "type": "checkbox",
+    "label": "Live folder options",
+    "property": "zenmenustudio.hide.context_zenLiveFolderOptions",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Rename",
+    "property": "zenmenustudio.hide.context_zenFolderRename",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Change icon",
+    "property": "zenmenustudio.hide.context_zenFolderChangeIcon",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Unload all tabs",
+    "property": "zenmenustudio.hide.context_zenFolderUnloadAll",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "New subfolder",
+    "property": "zenmenustudio.hide.context_zenFolderNewSubfolder",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Move to workspace",
+    "property": "zenmenustudio.hide.context_zenChangeFolderSpace",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Convert to workspace",
+    "property": "zenmenustudio.hide.context_zenFolderToSpace",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Share folder",
+    "property": "zenmenustudio.hide.context_zenShareFolder",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Unpack folder",
+    "property": "zenmenustudio.hide.context_zenFolderUnpack",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Delete folder",
+    "property": "zenmenustudio.hide.context_zenFolderDelete",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "separator",
+    "label": "Workspaces · hide items"
+  },
+  {
+    "type": "checkbox",
+    "label": "Rename",
+    "property": "zenmenustudio.hide.context_zenEditWorkspace",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Change icon",
+    "property": "zenmenustudio.hide.context_zenEditWorkspaceIcon",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Change theme",
+    "property": "zenmenustudio.hide.context_zenChangeWorkspaceTheme",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Open in container",
+    "property": "zenmenustudio.hide.context_zenWorkspacesOpenInContainerTab",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Manage workspaces",
+    "property": "zenmenustudio.hide.context_zenManageWorkspaces",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Unload workspace",
+    "property": "zenmenustudio.hide.context_zenUnloadWorkspace",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Unload other workspaces",
+    "property": "zenmenustudio.hide.context_zenUnloadAllOtherWorkspace",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Space lock",
+    "property": "zenmenustudio.hide.context_zenSpaceLock",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "New workspace",
+    "property": "zenmenustudio.hide.zen-panel-ui-workspaces-create",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Share workspace",
+    "property": "zenmenustudio.hide.context_zenShareWorkspace",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Delete workspace",
+    "property": "zenmenustudio.hide.context_zenDeleteWorkspace",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Routing settings",
+    "property": "zenmenustudio.hide.context_zenSpaceRoutingSettings",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "separator",
+    "label": "Page · navigation and tools · hide items"
+  },
+  {
+    "type": "checkbox",
+    "label": "Entire navigation row",
+    "property": "zenmenustudio.hide.context-navigation",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Back",
+    "property": "zenmenustudio.hide.context-back",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Forward",
+    "property": "zenmenustudio.hide.context-forward",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Reload",
+    "property": "zenmenustudio.hide.context-reload",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Stop",
+    "property": "zenmenustudio.hide.context-stop",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Bookmark page",
+    "property": "zenmenustudio.hide.context-bookmarkpage",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Save page as",
+    "property": "zenmenustudio.hide.context-savepage",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Take screenshot",
+    "property": "zenmenustudio.hide.context-take-screenshot",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Open in mini window",
+    "property": "zenmenustudio.hide.context-use-mini-window",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Send page to device",
+    "property": "zenmenustudio.hide.context-sendpagetodevice",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "This frame submenu",
+    "property": "zenmenustudio.hide.frame",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Switch page direction",
+    "property": "zenmenustudio.hide.context-bidi-page-direction-toggle",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "View page source",
+    "property": "zenmenustudio.hide.context-viewsource",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Inspect accessibility properties",
+    "property": "zenmenustudio.hide.context-inspect-a11y",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Inspect",
+    "property": "zenmenustudio.hide.context-inspect",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "separator",
+    "label": "Links · open · hide items"
+  },
+  {
+    "type": "checkbox",
+    "label": "Open in Glance",
+    "property": "zenmenustudio.hide.context-zenOpenLinkInGlance",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Split link in new tab",
+    "property": "zenmenustudio.hide.context-zenSplitLink",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Open in current tab",
+    "property": "zenmenustudio.hide.context-openlinkincurrent",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Open in new tab",
+    "property": "zenmenustudio.hide.context-openlinkintab",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Open in split view",
+    "property": "zenmenustudio.hide.context-openlinkinsplitview",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Open in container tab",
+    "property": "zenmenustudio.hide.context-openlinkincontainertab",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Container submenu",
+    "property": "zenmenustudio.hide.context-openlinkinusercontext-menu",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Open in new window",
+    "property": "zenmenustudio.hide.context-openlink",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Open in private window",
+    "property": "zenmenustudio.hide.context-openlinkprivate",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Open in Smart Window",
+    "property": "zenmenustudio.hide.context-openlinksmartwindow",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Preview link",
+    "property": "zenmenustudio.hide.context-previewlink",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "separator",
+    "label": "Links · save and share · hide items"
+  },
+  {
+    "type": "checkbox",
+    "label": "Bookmark link",
+    "property": "zenmenustudio.hide.context-bookmarklink",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Save link as",
+    "property": "zenmenustudio.hide.context-savelink",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Copy link",
+    "property": "zenmenustudio.hide.context-copylink",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Copy clean link",
+    "property": "zenmenustudio.hide.context-stripOnShareLink",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Copy email address",
+    "property": "zenmenustudio.hide.context-copyemail",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Copy phone number",
+    "property": "zenmenustudio.hide.context-copyphone",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Send link to device",
+    "property": "zenmenustudio.hide.context-sendlinktodevice",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "separator",
+    "label": "Selected text · hide items"
+  },
+  {
+    "type": "checkbox",
+    "label": "Search the web",
+    "property": "zenmenustudio.hide.context-searchselect",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Search privately",
+    "property": "zenmenustudio.hide.context-searchselect-private",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Translate selection",
+    "property": "zenmenustudio.hide.context-translate-selection",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Print selection",
+    "property": "zenmenustudio.hide.context-print-selection",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Copy link to highlight",
+    "property": "zenmenustudio.hide.context-copy-link-to-highlight",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Copy clean link to highlight",
+    "property": "zenmenustudio.hide.context-copy-clean-link-to-highlight",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Remove highlight",
+    "property": "zenmenustudio.hide.context-remove-highlight",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Enable highlight menu",
+    "property": "zenmenustudio.hide.context-turn-on-highlight-menu",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "View selection source",
+    "property": "zenmenustudio.hide.context-viewpartialsource-selection",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Ask chatbot",
+    "property": "zenmenustudio.hide.context-ask-chat",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Create AI tab",
+    "property": "zenmenustudio.hide.context-create-aitab",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "separator",
+    "label": "Editing and spelling · hide items"
+  },
+  {
+    "type": "checkbox",
+    "label": "Undo",
+    "property": "zenmenustudio.hide.context-undo",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Redo",
+    "property": "zenmenustudio.hide.context-redo",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Cut",
+    "property": "zenmenustudio.hide.context-cut",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Copy",
+    "property": "zenmenustudio.hide.context-copy",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Paste",
+    "property": "zenmenustudio.hide.context-paste",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Paste without formatting",
+    "property": "zenmenustudio.hide.context-paste-no-formatting",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Delete",
+    "property": "zenmenustudio.hide.context-delete",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Select all",
+    "property": "zenmenustudio.hide.context-selectall",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Add search engine",
+    "property": "zenmenustudio.hide.context-add-engine",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Switch text direction",
+    "property": "zenmenustudio.hide.context-bidi-text-direction-toggle",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Check spelling",
+    "property": "zenmenustudio.hide.spell-check-enabled",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Add to dictionary",
+    "property": "zenmenustudio.hide.spell-add-to-dictionary",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Undo dictionary addition",
+    "property": "zenmenustudio.hide.spell-undo-add-to-dictionary",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Languages",
+    "property": "zenmenustudio.hide.spell-dictionaries",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Add dictionaries",
+    "property": "zenmenustudio.hide.spell-add-dictionaries-main",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "No spelling suggestions",
+    "property": "zenmenustudio.hide.spell-no-suggestions",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "separator",
+    "label": "Passwords and autofill · hide items"
+  },
+  {
+    "type": "checkbox",
+    "label": "Fill login",
+    "property": "zenmenustudio.hide.fill-login",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Generate password",
+    "property": "zenmenustudio.hide.fill-login-generated-password",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Use email mask",
+    "property": "zenmenustudio.hide.use-relay-mask",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Manage saved logins",
+    "property": "zenmenustudio.hide.manage-saved-logins",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Reveal password",
+    "property": "zenmenustudio.hide.context-reveal-password",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "separator",
+    "label": "Images · hide items"
+  },
+  {
+    "type": "checkbox",
+    "label": "Open image in new tab",
+    "property": "zenmenustudio.hide.context-viewimage",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Reload image",
+    "property": "zenmenustudio.hide.context-reloadimage",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Save image as",
+    "property": "zenmenustudio.hide.context-saveimage",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Copy image",
+    "property": "zenmenustudio.hide.context-copyimage-contents",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Copy image link",
+    "property": "zenmenustudio.hide.context-copyimage",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Email image",
+    "property": "zenmenustudio.hide.context-sendimage",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Copy text from image",
+    "property": "zenmenustudio.hide.context-imagetext",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "View image info",
+    "property": "zenmenustudio.hide.context-viewimageinfo",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "View image description",
+    "property": "zenmenustudio.hide.context-viewimagedesc",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Visual search",
+    "property": "zenmenustudio.hide.context-visual-search",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Set as desktop background",
+    "property": "zenmenustudio.hide.context-setDesktopBackground",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "separator",
+    "label": "Video and audio · hide items"
+  },
+  {
+    "type": "checkbox",
+    "label": "Play or pause",
+    "property": "zenmenustudio.hide.context-media-play",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Mute or unmute",
+    "property": "zenmenustudio.hide.context-media-mute",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Playback speed",
+    "property": "zenmenustudio.hide.context-media-playbackrate",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Loop",
+    "property": "zenmenustudio.hide.context-media-loop",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Full screen",
+    "property": "zenmenustudio.hide.context-video-fullscreen",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Exit full screen",
+    "property": "zenmenustudio.hide.context-leave-dom-fullscreen",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Show or hide controls",
+    "property": "zenmenustudio.hide.context-media-hidecontrols",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Open video in new tab",
+    "property": "zenmenustudio.hide.context-viewvideo",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Picture-in-picture",
+    "property": "zenmenustudio.hide.context-video-pictureinpicture",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Save frame as image",
+    "property": "zenmenustudio.hide.context-video-saveimage",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Save video",
+    "property": "zenmenustudio.hide.context-savevideo",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Save audio",
+    "property": "zenmenustudio.hide.context-saveaudio",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Copy video link",
+    "property": "zenmenustudio.hide.context-copyvideourl",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Copy audio link",
+    "property": "zenmenustudio.hide.context-copyaudiourl",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Email video",
+    "property": "zenmenustudio.hide.context-sendvideo",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Email audio",
+    "property": "zenmenustudio.hide.context-sendaudio",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Learn about protected content",
+    "property": "zenmenustudio.hide.context-media-eme-learnmore",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "separator",
+    "label": "PDF viewer · hide items"
+  },
+  {
+    "type": "checkbox",
+    "label": "Comment",
+    "property": "zenmenustudio.hide.context-pdfjs-comment-selection",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Highlight",
+    "property": "zenmenustudio.hide.context-pdfjs-highlight-selection",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Undo",
+    "property": "zenmenustudio.hide.context-pdfjs-undo",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Redo",
+    "property": "zenmenustudio.hide.context-pdfjs-redo",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Cut",
+    "property": "zenmenustudio.hide.context-pdfjs-cut",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Copy",
+    "property": "zenmenustudio.hide.context-pdfjs-copy",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Paste",
+    "property": "zenmenustudio.hide.context-pdfjs-paste",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Delete",
+    "property": "zenmenustudio.hide.context-pdfjs-delete",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Select all",
+    "property": "zenmenustudio.hide.context-pdfjs-select-all",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Copy page",
+    "property": "zenmenustudio.hide.context-pdfjs-copy-page",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Cut page",
+    "property": "zenmenustudio.hide.context-pdfjs-cut-page",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Delete page",
+    "property": "zenmenustudio.hide.context-pdfjs-delete-page",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Save page",
+    "property": "zenmenustudio.hide.context-pdfjs-save-page",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "separator",
+    "label": "Toolbar · layout · hide items"
+  },
+  {
+    "type": "checkbox",
+    "label": "Compact mode",
+    "property": "zenmenustudio.hide.zen-context-menu-compact-mode",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Customize toolbar",
+    "property": "zenmenustudio.hide.toolbar-context-customize",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Customize sidebar",
+    "property": "zenmenustudio.hide.toolbar-context-customize-sidebar",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Toggle vertical tabs",
+    "property": "zenmenustudio.hide.toolbar-context-toggle-vertical-tabs",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Move to overflow menu",
+    "property": "zenmenustudio.hide.toolbar-context-move-to-panel",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Remove from toolbar",
+    "property": "zenmenustudio.hide.toolbar-context-remove-from-toolbar",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Pin to toolbar",
+    "property": "zenmenustudio.hide.toolbar-context-pin-to-toolbar",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Auto-hide downloads button",
+    "property": "zenmenustudio.hide.toolbar-context-autohide-downloads-button",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Always open downloads panel",
+    "property": "zenmenustudio.hide.toolbar-context-always-open-downloads-panel",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Always show extensions button",
+    "property": "zenmenustudio.hide.toolbar-context-always-show-extensions-button",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Auto-hide toolbars",
+    "property": "zenmenustudio.hide.toolbar-context-full-screen-autohide",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Exit full screen",
+    "property": "zenmenustudio.hide.toolbar-context-full-screen-exit",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "separator",
+    "label": "Toolbar · tabs and extensions · hide items"
+  },
+  {
+    "type": "checkbox",
+    "label": "New tab",
+    "property": "zenmenustudio.hide.toolbar-context-openANewTab",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Reload",
+    "property": "zenmenustudio.hide.toolbar-context-reloadSelectedTab",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Bookmark",
+    "property": "zenmenustudio.hide.toolbar-context-bookmarkSelectedTab",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Select all tabs",
+    "property": "zenmenustudio.hide.toolbar-context-selectAllTabs",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Reopen closed tab",
+    "property": "zenmenustudio.hide.toolbar-context-undoCloseTab",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Manage extension",
+    "property": "zenmenustudio.hide.toolbar-context-manage-extension",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Remove extension",
+    "property": "zenmenustudio.hide.toolbar-context-remove-extension",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Report extension",
+    "property": "zenmenustudio.hide.toolbar-context-report-extension",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "separator",
+    "label": "Bookmarks and history · open · hide items"
+  },
+  {
+    "type": "checkbox",
+    "label": "Open",
+    "property": "zenmenustudio.hide.placesContext_open",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Open in new tab",
+    "property": "zenmenustudio.hide.placesContext_open-newtab",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Open in container",
+    "property": "zenmenustudio.hide.placesContext_open-newcontainertab",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Open in new window",
+    "property": "zenmenustudio.hide.placesContext_open-newwindow",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Open in private window",
+    "property": "zenmenustudio.hide.placesContext_open-newprivatewindow",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Open all in tabs",
+    "property": "zenmenustudio.hide.placesContext_openBookmarkContainer-tabs",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Show in folder",
+    "property": "zenmenustudio.hide.placesContext_showInFolder",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Show all bookmarks",
+    "property": "zenmenustudio.hide.placesContext_showAllBookmarks",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "separator",
+    "label": "Bookmarks and history · organize · hide items"
+  },
+  {
+    "type": "checkbox",
+    "label": "Add bookmark",
+    "property": "zenmenustudio.hide.placesContext_new-bookmark",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Add folder",
+    "property": "zenmenustudio.hide.placesContext_new-folder",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Add separator command",
+    "property": "zenmenustudio.hide.placesContext_new-separator",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Bookmark page",
+    "property": "zenmenustudio.hide.placesContext_createBookmark",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Edit properties",
+    "property": "zenmenustudio.hide.placesContext_show_bookmark-info",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Sort by name",
+    "property": "zenmenustudio.hide.placesContext_sortBy-name",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Cut",
+    "property": "zenmenustudio.hide.placesContext_cut",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Copy",
+    "property": "zenmenustudio.hide.placesContext_copy",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Paste",
+    "property": "zenmenustudio.hide.placesContext_paste",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Delete bookmark",
+    "property": "zenmenustudio.hide.placesContext_deleteBookmark",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Delete folder",
+    "property": "zenmenustudio.hide.placesContext_deleteFolder",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Delete item",
+    "property": "zenmenustudio.hide.placesContext_delete",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Delete history entry",
+    "property": "zenmenustudio.hide.placesContext_delete_history",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Forget about this site",
+    "property": "zenmenustudio.hide.placesContext_deleteHost",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Remove tag",
+    "property": "zenmenustudio.hide.placesContext_removeTag",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Share folder",
+    "property": "zenmenustudio.hide.contentsharing_sharefolder",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "separator",
+    "label": "Downloads · hide items"
+  },
+  {
+    "type": "checkbox",
+    "label": "Pause",
+    "property": "zenmenustudio.hide.downloads-cmd-pause",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Resume",
+    "property": "zenmenustudio.hide.downloads-cmd-resume",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Unblock",
+    "property": "zenmenustudio.hide.downloads-cmd-unblock",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Open with default app",
+    "property": "zenmenustudio.hide.downloads-cmd-use-system-default",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Always use default app",
+    "property": "zenmenustudio.hide.downloads-cmd-always-use-system-default",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Always open similar files",
+    "property": "zenmenustudio.hide.downloads-cmd-always-open-similar-files",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Show in folder",
+    "property": "zenmenustudio.hide.downloads-cmd-show-menuitem-2",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Go to download page",
+    "property": "zenmenustudio.hide.downloads-cmd-go-to-download-page",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Copy download link",
+    "property": "zenmenustudio.hide.downloads-cmd-copy-download-link",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Delete file",
+    "property": "zenmenustudio.hide.downloads-cmd-delete-file",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Remove from history",
+    "property": "zenmenustudio.hide.downloads-cmd-remove-from-history",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Clear list",
+    "property": "zenmenustudio.hide.downloads-cmd-clear-list",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Clear downloads",
+    "property": "zenmenustudio.hide.downloads-cmd-clear-downloads",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "separator",
+    "label": "Extensions · hide items"
+  },
+  {
+    "type": "checkbox",
+    "label": "Pin to toolbar",
+    "property": "zenmenustudio.hide.unified-extensions-context-menu-pin-to-toolbar",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Move up",
+    "property": "zenmenustudio.hide.unified-extensions-context-menu-move-widget-up",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Move down",
+    "property": "zenmenustudio.hide.unified-extensions-context-menu-move-widget-down",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Manage extension",
+    "property": "zenmenustudio.hide.unified-extensions-context-menu-manage-extension",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Remove extension",
+    "property": "zenmenustudio.hide.unified-extensions-context-menu-remove-extension",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Report extension",
+    "property": "zenmenustudio.hide.unified-extensions-context-menu-report-extension",
+    "defaultValue": false,
+    "restart": false
+  }
+]
