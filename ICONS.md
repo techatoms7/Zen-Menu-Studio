@@ -1,6 +1,6 @@
-# Menu Studio · 108 icons
+# Menu Studio · 109 icons
 
-Open **New parent** and click the folder beside the name. Search by any part of a name below. You can also click the icon of an existing parent or command. The default parent icon is **folder**.
+Open **New parent** and click the folder beside the name. Search by any part of a name below. You can also click the icon of an existing parent or command. Search **More** or **Others** for three vertical dots, or **Menu** for three horizontal dots. The default parent icon is **folder**.
 
 ## Folders and tabs
 
@@ -24,4 +24,4 @@ Open **New parent** and click the folder beside the name. Search by any part of 
 
 ## Symbols
 
-`plus`, `check`, `close`, `close filled round`, `info`, `help`, `heart`, `heart circle fill`, `sparkles`, `bolt`, `lightbulb`, `moon stars`, `face sun`, `dice`, `dart down`, `wand sparkle`, `square wand sparkle`, `boost`, `hammer`
+`plus`, `check`, `close`, `close filled round`, `info`, `help`, `heart`, `heart circle fill`, `sparkles`, `bolt`, `lightbulb`, `moon stars`, `face sun`, `dice`, `dart down`, `wand sparkle`, `square wand sparkle`, `boost`, `hammer`, `more`

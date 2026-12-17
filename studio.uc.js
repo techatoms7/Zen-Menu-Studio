@@ -2375,6 +2375,9 @@
     "hammer"
   ]
 };
+  iconSets.Symbols.push('more');
+  // Zen ships a horizontal ellipsis. Rotate it for the vertical More icon.
+  const iconFile=name=>name==='more'?'menu':name;
   const availableIcons=new Set(Object.values(iconSets).flat());
   function parentsFor(id){
     try{
@@ -2407,7 +2410,7 @@
       menu.setAttribute('label',p.label);
       menu.setAttribute('data-studio-parent',p.key);
       menu.classList.add('menu-iconic');
-      menu.style.setProperty('--menuitem-icon','url("chrome://browser/skin/zen-icons/'+glyph(parentItem(p))+'.svg")');
+      menu.style.setProperty('--menuitem-icon','url("chrome://browser/skin/zen-icons/'+iconFile(glyph(parentItem(p)))+'.svg")');
       menu.append(popup);
       root.insertBefore(menu,members[0][0]);
       const record={menu,popup,anchors:[],trimmed:[]};
@@ -2427,6 +2430,7 @@
         img.style.cssText+='; -moz-context-properties:fill,fill-opacity,stroke,stroke-opacity;fill:currentColor;stroke:currentColor;fill-opacity:1;margin-block:0;margin-inline-end:8px;flex:none;';
         img.style.width=img.style.height=iconSize()+'px';
         img.style.filter=weightFilter();
+        if(glyph(parentItem(p))==='more')img.style.rotate='90deg';
       }
       popup.addEventListener('popupshowing',e=>{
         if(e.target===popup&&flag('clean',true))trim(popup,record);
@@ -2530,7 +2534,8 @@
         > .menu-icon {
           display:block !important;
           visibility:inherit !important;
-          content:url("chrome://browser/skin/zen-icons/${name}.svg") !important;
+          content:url("chrome://browser/skin/zen-icons/${iconFile(name)}.svg") !important;
+          ${name==='more'?'rotate:90deg !important;':''}
           -moz-context-properties:fill,fill-opacity,stroke,stroke-opacity;
           fill:currentColor !important;
           stroke:currentColor;
@@ -2789,7 +2794,8 @@ footer{gap:12px}
     `);
     const icon=(p,name)=>{
       const i=el(p,'i');
-      i.style.backgroundImage='url("chrome://browser/skin/zen-icons/'+name+'.svg")';
+      i.style.backgroundImage='url("chrome://browser/skin/zen-icons/'+iconFile(name)+'.svg")';
+      if(name==='more')i.style.rotate='90deg';
       i.setAttribute('aria-hidden','true');
       p.prepend(i);
     };
@@ -2954,15 +2960,16 @@ footer{gap:12px}
     button(pickerHeader,'Default',()=>choose(null));
     button(pickerHeader,'Close',closePicker);
     const iconFind=el(tray,'input');
-    iconFind.placeholder='Search 108 icons';iconFind.type='search';iconFind.setAttribute('aria-label','Search icons');
+    iconFind.placeholder='Search '+availableIcons.size+' icons';iconFind.type='search';iconFind.setAttribute('aria-label','Search icons');
     const palette=el(tray,'div','palette');
     for(const name of [...availableIcons].sort()){
       const b=button(palette,name.replaceAll('-',' '),()=>choose(name),name);
-      b.title=name;b.dataset.name=name;
+      b.title=name==='more'?'More / Others':name;b.dataset.name=name;
+      b.dataset.search=name==='more'?'more others other vertical ellipsis three dots':name==='menu'?'menu horizontal ellipsis three dots':b.textContent;
     }
     iconFind.oninput=()=>{
       const q=iconFind.value.trim().toLowerCase().replaceAll('-',' ');
-      for(const b of palette.children)b.hidden=!b.textContent.includes(q);
+      for(const b of palette.children)b.hidden=!b.dataset.search.includes(q);
     };
     function openPicker(a){
       pickerFocus=shadow.activeElement;picking=a;pickerTitle.textContent=a===draft?'Parent icon':a.label;
@@ -3001,8 +3008,13 @@ footer{gap:12px}
     const titleInput=el(nameLine,'input');titleInput.placeholder='Parent name, e.g. Tab tools';titleInput.maxLength=48;
     titleInput.setAttribute('aria-label','Parent name');
     const parentNote=el(form,'p','parentNote');
-    const filterInput=el(form,'input');filterInput.type='search';filterInput.placeholder='Find commands and separators';
+    const filterInput=el(form,'input');filterInput.type='search';filterInput.placeholder='Find commands';
     filterInput.setAttribute('aria-label',filterInput.placeholder);
+    const hiddenLabel=el(form,'label','showHidden');
+    const reveal=el(hiddenLabel,'input');reveal.type='checkbox';
+    el(hiddenLabel,'span','','Show hidden menus');
+    reveal.onchange=()=>{drawMembers();memberList.scrollTop=0};
+    const isHidden=a=>draft.hidden.get(a.key)??flag(a.key);
     const memberList=el(form,'section','memberList');
     const formFoot=el(form,'footer'),memberCount=el(formFoot,'span');
     el(formFoot,'div','space');
@@ -3026,16 +3038,18 @@ footer{gap:12px}
       const key=p?.key||'parent.'+window.crypto.randomUUID();
       const blocked=new Set(parents.filter(other=>other.key!==key).flatMap(other=>other.members));
       const pool=ungrouped.filter(a=>canNest(a)&&!blocked.has(a.key));
-      const members=p?p.members.slice():pool.filter(a=>chosen.has(a.key)).map(a=>a.key);
+      const members=p?p.members.slice():pool.filter(a=>!a.divider&&!flag(a.key)&&chosen.has(a.key)).map(a=>a.key);
       draft={key,label:p?.label||'New parent',icon:'folder',symbol:p?glyph(p):'folder',pool,members,hidden:new Map()};
       formTitle.textContent=p?'Edit parent':'New parent';
-      titleInput.value=p?.label||'';filterInput.value='';ungroup.hidden=!p;
+      titleInput.value=p?.label||'';filterInput.value='';reveal.checked=false;ungroup.hidden=!p;
       parentNote.textContent='Click the icon to change it. Check commands to include them. Arrows set their order inside the submenu.';
       showBadge();drawMembers();manager.hidden=false;main.inert=true;
       memberList.scrollTop=0;titleInput.focus();titleInput.select();
     }
     function validateDraft(){
-      memberCount.textContent=draft.members.length+' included';
+      const included=draft.pool.filter(a=>!a.divider&&draft.members.includes(a.key));
+      const hiddenCount=included.filter(isHidden).length;
+      memberCount.textContent=included.length+' included'+(hiddenCount?' ('+hiddenCount+' hidden)':'');
       saveParent.disabled=!titleInput.value.trim()||!draft.pool.some(a=>!a.divider&&draft.members.includes(a.key));
     }
     titleInput.oninput=validateDraft;
@@ -3046,34 +3060,43 @@ footer{gap:12px}
       memberList.replaceChildren();
       const query=filterInput.value.trim().toLowerCase();
       const list=ranked(draft.pool,draft.members,a=>a.key);
+      const visibleMembers=list.filter(a=>!a.divider&&draft.members.includes(a.key)&&(reveal.checked||!isHidden(a)));
+      let pending=false,shown=0;
       for(const a of list){
+        // Older parents may contain separators. Keep them without interactive controls.
+        if(a.divider){pending=true;continue}
+        const hidden=isHidden(a);
+        if(hidden&&!reveal.checked)continue;
         if(!a.label.toLowerCase().includes(query))continue;
+        if(pending&&shown&&!query)el(memberList,'hr','memberDivider');
+        pending=false;shown++;
         const i=draft.members.indexOf(a.key);
         const line=el(memberList,'div',i>=0?'member inside':'member');
         const lab=el(line,'label'),box=el(lab,'input');box.type='checkbox';box.checked=i>=0;
-        if(!a.divider)icon(lab,glyph(a));
-        el(lab,'span','',a.label);
-        if(a.divider)el(lab,'span','rule');
+        icon(lab,glyph(a));el(lab,'span','',a.label);
         box.onchange=()=>{
           if(box.checked)draft.members.push(a.key);else draft.members.splice(i,1);
           drawMembers();
         };
-        if(i<0)continue;
-        if(!a.divider){
-          const hidden=draft.hidden.get(a.key)??flag(a.key);
-          const vis=button(line,hidden?'Hidden':'Shown',()=>{draft.hidden.set(a.key,!hidden);drawMembers()});
-          vis.title='Toggle visibility in the actual menu';
+        if(i<0){
+          if(hidden)el(line,'small','hiddenTag','Hidden');
+          continue;
         }
+        const vis=button(line,hidden?'Hidden':'Shown',()=>{draft.hidden.set(a.key,!hidden);drawMembers()});
+        vis.title='Toggle visibility in the actual menu';
         for(const step of [-1,1]){
+          const neighbor=visibleMembers[visibleMembers.indexOf(a)+step];
           const b=button(line,'',()=>{
-            const pos=i+step;
-            draft.members.splice(pos,0,draft.members.splice(i,1)[0]);drawMembers();
+            if(!neighbor)return;
+            const pos=draft.members.indexOf(neighbor.key);
+            [draft.members[pos],draft.members[i]]=[draft.members[i],draft.members[pos]];
+            drawMembers();
           },step<0?'arrow-up':'arrow-down');
           b.title=step<0?'Move up':'Move down';b.setAttribute('aria-label',b.title);
-          b.disabled=i+step<0||i+step>=draft.members.length||!!query;
+          b.disabled=!neighbor||!!query;
         }
       }
-      if(!memberList.children.length)el(memberList,'p','empty','No matching commands.');
+      if(!shown)el(memberList,'p','empty',reveal.checked?'No matching commands.':'No matches. Try Show hidden menus.');
       memberList.scrollTop=scroll;validateDraft();
     }
     function saveDraft(){
@@ -3108,7 +3131,10 @@ footer{gap:12px}
       .nested summary{display:flex;align-items:center;gap:10px;padding:6px 9px;cursor:pointer}
       .nested summary::after{content:'›';margin-left:auto}
       .nested[open] summary::after{transform:rotate(90deg)}
-      .member .rule{min-width:30px}
+      .parentForm .showHidden{display:flex;align-items:center;gap:8px;cursor:pointer;font-size:13px;width:fit-content}
+      .showHidden input[type=checkbox]{margin:0}
+      .memberList .memberDivider{height:1px;border:0;background:var(--line);margin:5px 8px;pointer-events:none}
+      .member .hiddenTag{color:var(--muted);padding-right:6px}
     `);
 
 
