@@ -2197,7 +2197,9 @@
   const items=groups.flatMap(g=>g.items.map(i=>({...i,menu:g.menu,group:g.name})));
   const fixed=new Set(['context-back','context-forward','context-reload','context-stop','context-bookmarkpage','context_zen-replace-pinned-url-with-current','context_zen-edit-pinned-url']);
   const byId=new Map(items.flatMap(i=>i.ids.map(id=>[id,i])));
+  const APP='appMenu-popup';
   const roots=Object.keys(menus);
+  roots.splice(1,0,APP);menus[APP]='Application menu';
   const groupSelector=':is([label^="Group Selected Tab" i],[data-l10n-id*="group-selected-tab"],[id*="groupSelectedTab" i],[id*="group-selected-tab" i])';
   const selectors=id=>id==='groupSelected'?groupSelector:id==='shareParent'?'menu.share-tab-url-item':'#'+CSS.escape(id);
   const active=new Map();
@@ -2221,10 +2223,113 @@
     }
     if(settings.nextElementSibling!==launcher)settings.after(launcher);
   }
+  // Zen builds this panel lazily. Keep the real toolbar buttons and their
+  // command handlers in place. CSS order changes only the displayed sequence.
+  const appSheet=html('style');
+  document.documentElement.append(appSheet);
+  const appDefaults=[
+    ['appMenu-fxa-status2','Account','network'],['appMenu-fxa-separator'],
+    ['appMenu-new-tab-button2','New Tab','tab'],
+    ['appMenu-new-window-button2','New Window','window'],
+    ['appMenu-new-zen-unsynced-window-button','New Blank Window','window'],
+    ['appMenu-new-zen-little-window-button','New Little Window','popup'],
+    ['appMenu-new-private-window-button2','New Private Window','private-window'],[],
+    ['appMenu-history-button','History','history'],['appMenu-bookmarks-button','Bookmarks','bookmark'],
+    ['appMenu-downloads-button','Downloads','downloads'],['appMenu-passwords-button','Passwords','passwords'],
+    ['appMenu-extensions-themes-button','Extensions and Themes','extension'],[],
+    ['appMenu-print-button2','Print','print'],['appMenu-save-file-button2','Save Page As','save'],
+    ['appMenu-translate-button','Translate Page','translations'],['appMenu-find-button2','Find in Page','search-glass'],
+    ['appMenu-zoom-controls','Zoom','search-glass'],[],
+    ['appMenu-settings-button','Settings','settings'],['zen-menu-studio-launcher','Menu Studio','sliders'],
+    ['appMenu-more-button2','More Tools','more'],['appMenu-help-button2','Help and Report','help'],[],
+    ['appMenu-quit-button2','Exit','close']
+  ];
+  const appKnown=new Map(appDefaults.filter(a=>a.length===3).map(a=>[a[0],a]));
+  appKnown.set('appMenu-tab-groups-button',['appMenu-tab-groups-button','Tab Groups','folder']);
+  const appBody=()=>document.getElementById('appMenu-settings-button')?.parentElement;
+  function appRows(body=appBody()){
+    let anon=0,number=0;
+    const rows=[];
+    const children=body?[...body.children]:appDefaults.map(([id,label])=>({id,localName:label?'toolbarbutton':'toolbarseparator'}));
+    for(const node of children){
+      const id=node.id||'';
+      if(node.localName==='toolbarseparator'){
+        const key='sep.'+(id?'id.'+id:'anon.'+(++anon));
+        if(!node.hidden)rows.push({node,key,divider:true,label:'Separator '+(++number),group:'Separators',ids:[]});
+        continue;
+      }
+      if(node.hidden||node.collapsed||node.classList?.contains('panel-banner-item'))continue;
+      const known=appKnown.get(id),combined=id==='appMenu-zoom-controls'||id==='appMenu-fxa-status2';
+      if(!combined&&node.localName!=='toolbarbutton')continue;
+      const label=combined?known[1]:(node.getAttribute?.('label')||known?.[1]||node.getAttribute?.('data-l10n-id')||id);
+      if(!label)continue;
+      // Never use account text or a dynamic command label as a preference name.
+      const keyId=/^Zia Settings$/i.test(label)?'zia-settings':id;
+      if(!/^[\w.:-]+$/.test(keyId))continue;
+      rows.push({node,key:'hide.app.'+keyId,label,combined,icon:known?.[2]||'sliders',ids:[keyId],menu:APP,group:'Application menu'});
+    }
+    return rows;
+  }
+  const markedApp=new Set();
+  function clearApp(){
+    for(const node of markedApp)node.removeAttribute('data-ms-app');
+    markedApp.clear();
+  }
+  function applyApp(){
+    clearApp();
+    const body=appBody();
+    if(!body||!flag('enabled',true)){appSheet.textContent='';return}
+    const order=flag('sort',true)?saved(APP):[];
+    const rows=ranked(appRows(body),order,a=>a.key);
+    const css=[],linesOff=flag('lines')||flag('lines.'+APP),clean=flag('clean',true);
+    let seen=false,pending=null;
+    const hide=sel=>css.push(sel+'{display:none!important}');
+    rows.forEach((a,i)=>{
+      a.node.setAttribute('data-ms-app',String(i));markedApp.add(a.node);
+      const sel='#appMenu-popup [data-ms-app="'+i+'"]';
+      if(order.length)css.push(sel+'{order:'+(i+1)+'!important}');
+      if(a.divider){
+        if(linesOff||flag(dividerPref(APP,a))||(clean&&(!seen||pending)))hide(sel);
+        else pending=sel;
+        return;
+      }
+      if(flag(a.key)){hide(sel);return}
+      pending=null;seen=true;
+      if(!a.combined&&flag('icons')&&prefs.getStringPref('glyph.'+a.key,'')){
+        const name=glyph(a);
+        if(availableIcons.has(name))css.push(sel+' > .toolbarbutton-icon{list-style-image:url("'+iconUrl(name)+'")!important;'+(name==='more'?'rotate:90deg!important;':'')+'}');
+      }
+    });
+    if(clean&&pending)hide(pending);
+    appSheet.textContent=css.join('\n');
+  }
+  const rowHeightKey=id=>id?'rowHeight.'+id:'rowHeight';
+  function rowHeight(id){
+    const value=prefs.getIntPref(rowHeightKey(id),0);
+    return value>=20&&value<=48?value:0;
+  }
+  const effectiveHeight=id=>rowHeight(id)||rowHeight();
+  function heightRules(){
+    if(!flag('enabled',true))return '';
+    const css=[];
+    for(const id of roots){
+      const h=effectiveHeight(id);
+      if(!h)continue;
+      const root=selectors(id);
+      if(id===APP){
+        css.push(root+' toolbarbutton[data-ms-app],'+root+' toolbaritem[data-ms-app]{box-sizing:border-box!important;min-height:'+h+'px!important;height:'+h+'px!important;max-height:none!important;padding-block:0!important;margin-block:0!important}');
+      }else{
+        css.push(root+'{--ms-item-height:'+h+'px!important}');
+        css.push(root+' menupopup > :is(menu,menuitem),'+root+' > :is(menu,menuitem){box-sizing:border-box!important;min-height:var(--ms-item-height)!important;height:var(--ms-item-height)!important;max-height:none!important;padding-block:0!important;margin-block:0!important}');
+      }
+    }
+    return css.join('\n');
+  }
   function appPanel(e){
     if(e.target.id!=='appMenu-popup')return;
     placeLauncher();
-    window.queueMicrotask(placeLauncher);
+    applyApp();
+    window.queueMicrotask(()=>{if(!disposed){placeLauncher();applyApp()}});
   }
   window.addEventListener('popupshowing',appPanel);
   window.addEventListener('popupshown',appPanel);
@@ -2722,7 +2827,7 @@
   function current(k){
     if(!prefs.prefHasUserValue(k))return null;
     if(k==='quickRow'||k.startsWith('parents.')||k.startsWith('order.')||k.startsWith('glyph.'))return prefs.getStringPref(k);
-    if(k==='quickHeight'||k==='quickColumns'||k==='quickSize'||k==='quickWeight'||k.startsWith('motion')||k==='iconSize'||k==='iconWeight')return prefs.getIntPref(k);
+    if(k==='rowHeight'||k.startsWith('rowHeight.')||k==='quickHeight'||k==='quickColumns'||k==='quickSize'||k==='quickWeight'||k.startsWith('motion')||k==='iconSize'||k==='iconWeight')return prefs.getIntPref(k);
     return prefs.getBoolPref(k);
   }
   function write(k,v){
@@ -2958,7 +3063,8 @@
         rules.push(selectors(id)+' menuseparator');
       rules.push('[data-ms-trim]','[data-ms-divider-hidden]');
     }
-    sheet.textContent=rules.length?rules.join(',\n')+'{display:none!important}':'';
+    sheet.textContent=(rules.length?rules.join(',\n')+'{display:none!important}':'')+heightRules();
+    applyApp();
   }
   function saved(id){
     try{
@@ -3236,6 +3342,7 @@ footer{gap:12px}
     el(header,'div','space');
     const search=el(header,'label','search');icon(search,'search-glass');
     const find=el(search,'input');find.type='search';find.setAttribute('aria-label','Find an action');
+    const heights=button(header,'Row height',heightDialog,null,'heightOpen');
     button(header,'Animation',motionDialog,null,'motionOpen');
     button(header,'Backups',showBackups,'save','backupOpen');
     button(header,'Preview menu',preview,null,'primary');
@@ -3278,13 +3385,13 @@ footer{gap:12px}
     };
     overlay.onclick=e=>{if(e.target===overlay)panel.dismiss()};
     host.addEventListener('click',e=>{if(e.composedPath()[0]===host)close()});
-    const names=['Tabs','Web content','Folders','Workspaces','Sidebar & Toolbar','Bookmarks','Downloads','Extensions','Move tab','Close tabs'];
-    const glyphs=['tab','network','folder','sidebars-right','sliders','bookmark','downloads','extension','move-cursor','close'];
+    const names=['Tabs','App menu (…)','Web content','Folders','Workspaces','Sidebar & Toolbar','Bookmarks','Downloads','Extensions','Move tab','Close tabs'];
+    const glyphs=['tab','menu','network','folder','sidebars-right','sliders','bookmark','downloads','extension','move-cursor','close'];
     let id=roots[0],data=[],drag=null;
     const nav=roots.map((key,i)=>{
-      if([0,4,8].includes(i))el(rail,'h4','',({0:'Browser',4:'Tools',8:'Tab submenus'})[i]);
+      if([0,5,9].includes(i))el(rail,'h4','',({0:'Browser',5:'Tools',9:'Tab submenus'})[i]);
       const b=button(rail,names[i],()=>{id=key;load()},glyphs[i]);
-      b.title=menus[key];el(b,'small','',items.filter(a=>a.menu===key).length);
+      b.title=menus[key];el(b,'small','',key===APP?appRows().filter(a=>!a.divider).length:items.filter(a=>a.menu===key).length);
       return b;
     });
     filterDefs(shadow);
@@ -3349,7 +3456,7 @@ footer{gap:12px}
     const clear=button(actions,'Clear',()=>clearChoice(),null,'shift');
     up.setAttribute('aria-label','Move selection up');down.setAttribute('aria-label','Move selection down');
     up.title='Move selection up';down.title='Move selection down';
-    const hint=el(section,'div','hint','Click an icon to change it. Ctrl-click rows or separators to select, Shift-click for a range. Drag or use Alt + Up / Down.');
+    const hint=el(section,'div','hint');
     grid.before(hint);
     for(const b of [all,here])b.addEventListener('change',render);
 
@@ -3418,7 +3525,7 @@ footer{gap:12px}
 
 
     let ungrouped=[],parents=[],draft=null;
-    const canNest=a=>!a.parent&&!locked(a)&&a.ids[0]!=='context-navigation';
+    const canNest=a=>id!==APP&&!a.parent&&!locked(a)&&a.ids[0]!=='context-navigation';
     const groupButton=button(actions,'New parent',()=>showParent(null),'folder');
     groupButton.title='Group selected commands or choose commands in the next window';
     const manager=el(shadow,'div','overlay');manager.hidden=true;
@@ -3613,6 +3720,15 @@ footer{gap:12px}
       .quickList{overflow:auto;min-height:110px;scrollbar-width:thin}
       .quickPick{padding:6px 10px;border-radius:7px;cursor:pointer}
       
+      .heightSample{border:1px solid var(--line);border-radius:10px;overflow:hidden}
+      .preview .heightSample>div,.preview .sample.sized>div:not(.quickSample),.preview .sample.sized details>div,.preview .sample.sized summary{
+        height:var(--ms-preview-height);min-height:0;padding-block:0;box-sizing:border-box
+      }
+      .heightSample>div:nth-child(2){background:var(--tint)}
+      .heightSample i{width:var(--ms-size);height:var(--ms-size);filter:var(--ms-weight)}
+      .backupCard .motionLine input[type=range]{flex:1;min-width:0}
+      .heightOpen{white-space:nowrap}
+      @media(max-width:1050px){main>header{gap:6px;padding-inline:10px}main>header .brand span{display:none}main>header .search{min-width:80px;flex:1}main>header .search input{min-width:0}}
       .motionLine[hidden]{display:none}
       .backupCard .quickList button.quickPick{border-color:transparent;background:transparent;justify-content:flex-start;text-align:left}
       .backupCard .quickList button.quickPick:hover{background:var(--hover)}
@@ -3623,6 +3739,41 @@ footer{gap:12px}
       .backupCard .motionDemo{border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--soft);display:flex;align-items:center;gap:10px}
       .row .quickIndex{font-size:10px;opacity:.75;white-space:nowrap}
     `);
+    function heightDialog(){
+      cardStart('Menu row height');
+      const key=rowHeightKey(id);
+      function setting(label,initial,inherit,fallback){
+        const line=el(card,'label','motionLine');
+        el(line,'span','',label);
+        const use=el(line,'input');use.type='checkbox';use.checked=!initial;
+        el(line,'small','',inherit);
+        const bar=el(card,'div','motionLine');
+        const slider=el(bar,'input');slider.type='range';slider.min=20;slider.max=48;
+        slider.value=initial||fallback;slider.setAttribute('aria-label',label);
+        const out=el(bar,'output');
+        slider.oninput=update;use.onchange=update;
+        return {use,slider,out,read:()=>use.checked?0:+slider.value};
+      }
+      const global=setting('Global row height',rowHeight(),'Zen default',30);
+      const local=setting(names[roots.indexOf(id)],rowHeight(id),'Use global',rowHeight()||30);
+      const example=el(card,'div','heightSample');
+      for(const a of data.filter(a=>!a.divider&&!isOff(a)).slice(0,3))icon(el(example,'div','',a.label),glyph(a));
+      el(card,'p','','Applies to menu commands. Quick row height is separate.');
+      function update(){
+        for(const x of [global,local]){
+          x.slider.disabled=x.use.checked;
+          const h=x.read()||global.read();
+          x.out.textContent=h?h+' px':'Default';
+          if(x===local&&x.use.checked)x.slider.value=h||30;
+        }
+        example.style.setProperty('--ms-preview-height',(local.read()||global.read()||30)+'px');
+      }
+      update();
+      const bar=el(card,'footer');el(bar,'span','space');
+      button(bar,'Cancel',hideCard);
+      button(bar,'Save',()=>{hideCard();edit({rowHeight:global.read()||null,[key]:local.read()||null})},null,'primary');
+      global.use.focus();
+    }
     function motionDialog(){
       cardStart('Menu animation');
       const opts=motion(),line=label=>{const l=el(card,'label','motionLine');el(l,'span','',label);return l};
@@ -3765,7 +3916,7 @@ footer{gap:12px}
       });
     }
     const localDate=date=>date.toLocaleString(undefined,{year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'});
-    const allowedSetting=k=>/^(?:quickRow|quickHeight|quickSize|quickWeight|quickColumns|animate|animateOpen|animateSub|animateClose|motionExit|motionStyle|motionTime|motionAmount|enabled|clean|sort|icons|shortcut|lines|iconSize|iconWeight|(?:lines|hide|divider|order|parents|glyph|parent)\.[\w.:-]+)$/.test(k);
+    const allowedSetting=k=>/^(?:rowHeight(?:\.[\w-]+)?|quickRow|quickHeight|quickSize|quickWeight|quickColumns|animate|animateOpen|animateSub|animateClose|motionExit|motionStyle|motionTime|motionAmount|enabled|clean|sort|icons|shortcut|lines|iconSize|iconWeight|(?:lines|hide|divider|order|parents|glyph|parent)\.[\w.:-]+)$/.test(k);
     function snapshot(){
       const out=Object.create(null);
       for(const k of prefs.getChildList(''))if(allowedSetting(k)&&prefs.prefHasUserValue(k))out[k]=current(k);
@@ -3778,7 +3929,9 @@ footer{gap:12px}
         // Older backups can include the retired Quick row label toggle.
         if(k==='quickLabels'&&typeof val==='boolean'){delete v.settings[k];continue}
         if(!allowedSetting(k))throw Error('Unknown preference');
-        if(k.startsWith('glyph.')){
+        if(k==='rowHeight'||k.startsWith('rowHeight.')){
+          if(!Number.isInteger(val)||val<20||val>48||k!=='rowHeight'&&!roots.includes(k.slice(10)))throw Error('Invalid menu height');
+        }else if(k.startsWith('glyph.')){
           if(!availableIcons.has(val))throw Error('Unsupported icon');
         }else if(k.startsWith('order.')||k.startsWith('parents.')){
           if(typeof val!=='string'||!Array.isArray(JSON.parse(val)))throw Error('Invalid layout');
@@ -3889,6 +4042,13 @@ footer{gap:12px}
     const edit=values=>commit(id,values);
     function readLayout(){
       const order=canSort()?saved(id):[];
+      if(id===APP){
+        placeLauncher();
+        data=ranked(appRows(),order,a=>a.key);
+        ungrouped=data;parents=[];
+        nav[roots.indexOf(APP)].querySelector('small').textContent=data.filter(a=>!a.divider).length;
+        return;
+      }
       const {sequence}=layout(document.getElementById(id),order,true);
       const unique=new Map();
       for(const a of [...sequence,...items.filter(a=>a.menu===id)])unique.set(a.key,a);
@@ -3910,6 +4070,8 @@ footer{gap:12px}
     }
     function load(){
       nav.forEach((b,i)=>b.classList.toggle('selected',roots[i]===id));
+      groupButton.hidden=id===APP;
+      hint.textContent=id===APP?'Drag to reorder. Account and Zoom move as whole rows. Ctrl + Alt + Shift + M opens Studio if you hide its shortcut.':'Click an icon to change it. Ctrl-click rows or separators to select, Shift-click for a range. Drag or use Alt + Up / Down.';
       quickButton.hidden=id!=='tabContextMenu';
       heading.textContent=names[roots.indexOf(id)];
       find.value='';find.placeholder='Find in '+heading.textContent;
@@ -3925,6 +4087,9 @@ footer{gap:12px}
     function preview(){
       sample.replaceChildren();
       const enabled=flag('enabled',true);
+      const h=enabled&&effectiveHeight(id);
+      sample.classList.toggle('sized',!!h);
+      sample.style.setProperty('--ms-preview-height',(h||30)+'px');
       const linesOff=enabled&&(all.checked||here.checked);
       const quick=enabled&&id==='tabContextMenu'?quickKeys().map(k=>data.find(a=>a.key===k&&!isOff(a))).filter(Boolean):[];
       if(quick.length){
@@ -3968,6 +4133,8 @@ footer{gap:12px}
     function sync(){
       all.checked=flag('lines');here.checked=flag('lines.'+id);here.disabled=all.checked;
       custom.checked=flag('sort',true);enabledBox.checked=flag('enabled',true);
+      const h=effectiveHeight(id);
+      heights.textContent=h?'Row height · '+h+' px':'Row height';
       iconToggle.checked=flag('icons');
       undo.disabled=!past.length;redo.disabled=!future.length;
       size.value=iconSize();weight.value=iconWeight();
@@ -4075,6 +4242,7 @@ footer{gap:12px}
             }else{
               const change=button(row,'',e=>{e.stopPropagation();openPicker(a)},glyph(a),'iconFocus');
               change.title='Change icon for '+a.label;change.setAttribute('aria-label',change.title);
+              if(a.combined){change.disabled=true;change.title='Zen manages the icons in this row';change.setAttribute('aria-label',change.title)}
               const lab=el(row,'label');el(lab,'span','',a.label);
               const index=id==='tabContextMenu'?quickKeys().indexOf(a.key):-1;
               if(index>=0&&!off)el(row,'small','quickIndex','Quick '+(index+1));
@@ -4146,7 +4314,7 @@ footer{gap:12px}
   function destroy(){
     for(const type of motionEvents)window.removeEventListener(type,animatePopup,true);
     for(const n of closingMenus.keys())clearClose(n);
-    disposed=true;launcher?.remove();filters.remove();
+    disposed=true;clearApp();appSheet.remove();launcher?.remove();filters.remove();
     window.removeEventListener('popupshowing',appPanel);
     window.removeEventListener('popupshown',appPanel);
     close();for(const root of active.keys())restore(root);

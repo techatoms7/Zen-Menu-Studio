@@ -1,6 +1,18 @@
-# Menu Studio for Zen · 1.8.1
+# Menu Studio for Zen · 1.9.0
 
 Open **… → Menu Studio** directly below Zen’s **Settings**, or press **Ctrl + Alt + Shift + M**. Changes save automatically and apply the next time you open a menu. Escape closes the picker or preview first, then the editor.
+
+## Menu row height
+
+Select a menu in the sidebar and open **Row height** in the top bar. Uncheck **Zen default** to set the global height from 20 to 48 px. Uncheck **Use global** to choose a different height for the selected menu. Save to apply both settings. Restore either checkbox to return to the default or inherit the global setting.
+
+The controls affect command rows. Separators and the tab Quick row keep their own spacing. The sample uses 30 px as an illustration when Zen controls the height. Very large icons may need taller rows.
+
+## Application menu
+
+Choose **App menu (…)** under Browser to edit the main panel opened by Zen’s three-dot button. Drag commands or separators, hide or restore them, and click a standard command icon to pick a replacement. Enable **Menu icons** to display replacements. Account and Zoom move as whole rows and keep their native controls. Custom parents are unavailable in this panel.
+
+The panel uses visual ordering, so keyboard navigation can follow Zen’s original order. The editor uses the available commands in the current browser window. If you opened Studio by keyboard before Zen built the panel, open **…** once and return to Studio to include commands added by other mods. If you hide the Studio button, use **Ctrl + Alt + Shift + M** with the shortcut enabled.
 
 ## Quick row for tabs
 
@@ -63,7 +75,7 @@ Select **Restore** beside a saved backup and confirm to replace the current sett
 
 Click a command or parent icon to search [195 icons](ICONS.md) or browse by category. Options include new tab, search tabs, split view, synced tabs and sidebar variations.
 
-Enable **Menu icons** to use Studio icons in the actual right-click menus. The option starts off. When enabled, size and thickness also apply to standard command icons in Zen’s **…** application menu. The application menu keeps its native artwork and layout. Its commands cannot be hidden or rearranged here. Move the sidebar sliders to set size from 12 to 24 px and choose Light, Regular, Medium or Bold. The samples and preview reflect these settings. Thickness is an optical adjustment to the original Zen SVGs. **Reset icons** restores the default size and thickness. Use **Default** in the picker to undo an individual replacement.
+Enable **Menu icons** to use Studio icons in the actual right-click menus. The option starts off. When enabled, size and thickness also apply to standard command icons in Zen’s **…** application menu. The application menu keeps Zen’s artwork unless you choose an icon replacement. Move the sidebar sliders to set size from 12 to 24 px and choose Light, Regular, Medium or Bold. The samples and preview reflect these settings. Thickness is an optical adjustment to the original Zen SVGs. **Reset icons** restores the default size and thickness. Use **Default** in the picker to undo an individual replacement.
 
 Native checkmarks, radio buttons and the page navigation strip keep their built-in behavior. Some commands provided by other mods may have different names or layouts.
 
